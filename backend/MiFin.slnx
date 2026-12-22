@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MiFin.Api/MiFin.Api.csproj" />
+    <Project Path="src/MiFin.Application/MiFin.Application.csproj" />
+    <Project Path="src/MiFin.Domain/MiFin.Domain.csproj" />
+    <Project Path="src/MiFin.Infrastructure/MiFin.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MiFin.IntegrationTests/MiFin.IntegrationTests.csproj" />
+    <Project Path="tests/MiFin.UnitTests/MiFin.UnitTests.csproj" />
+  </Folder>
+</Solution>

@@ -1,51 +1,35 @@
-# ===== .NET / Visual Studio =====
-bin/
-obj/
+# .NET
+**/bin/
+**/obj/
 .vs/
-publish/
-TestResults/
 *.user
 *.suo
-*.rsuser
-*.nupkg
-*.snupkg
-*.binlog
-*.trx
-*.pdb
-*.dll
-!Directory.Build.rsp
-artifacts/
-artifacts/
-healthchecksdb
+*.csproj.user
 
-# ===== Node / React =====
+# Node.js
 node_modules/
 dist/
-build/
 .vite/
-coverage/
-*.tsbuildinfo
-.eslintcache
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-store
-.turbo
-.nx/cache
-.nx/workspace-data
 
-# ===== Entorno / Secretos =====
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
-appsettings.*.Local.json
-*.pfx
-*.publishsettings
 
-# ===== OS / Editor =====
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Operating system
 .DS_Store
 Thumbs.db
-.idea/
-*.swp
-.history/   
+
+# Test results
+TestResults/
+coverage/
+
+# Docker local data
+docker-data/
