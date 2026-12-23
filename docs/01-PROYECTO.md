@@ -1,7 +1,7 @@
 # MiFin — Visión General
 
-**Estado:** En desarrollo  
-**Versión:** 1.1  
+**Estado:** En desarrollo
+**Versión:** 1.1
 **Última actualización:** 2026-12-23
 
 ## 1. Descripción del proyecto
