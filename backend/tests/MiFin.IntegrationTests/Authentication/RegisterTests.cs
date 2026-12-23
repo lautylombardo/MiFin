@@ -98,6 +98,24 @@ public class RegisterTests(MiFinApiFactory factory) : IClassFixture<MiFinApiFact
         Assert.Equal(1, await dbContext.Accounts.CountAsync(account => account.UserId == user.Id));
     }
 
+    // The frontend shows these same requirements. Each password breaks only one.
+    [Theory]
+    [InlineData("Abcde1!", "8 characters")]
+    [InlineData("abcdef1!", "uppercase")]
+    [InlineData("ABCDEF1!", "lowercase")]
+    [InlineData("Abcdefg!", "digit")]
+    [InlineData("Abcdefg1", "alphanumeric")]
+    public async Task Register_WithPasswordMissingOneRequirement_IsRejected(string password, string requirement)
+    {
+        var response = await _client.PostAsJsonAsync(Url, new { email = "requirement@example.com", password });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var error = Assert.Single(body.GetProperty("errors").EnumerateObject());
+        var message = Assert.Single(error.Value.EnumerateArray()).GetString();
+        Assert.Contains(requirement, message);
+    }
+
     [Fact]
     public async Task Register_WithExistingEmail_ReturnsConflict()
     {

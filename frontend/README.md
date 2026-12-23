@@ -8,6 +8,7 @@ Aplicación web de mifin. Las instrucciones para ejecutarla están en el [README
 src/
 ├── api/        Cliente HTTP y manejo del token CSRF
 ├── app/        Configuración general: tema, rutas y TanStack Query
+├── components/ Componentes visuales reutilizables
 ├── features/   Funcionalidades, con sus llamadas a la API y sus hooks
 ├── pages/      Páginas asociadas a las rutas
 └── test/       Configuración y utilidades de pruebas

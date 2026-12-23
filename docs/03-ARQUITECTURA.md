@@ -1,7 +1,7 @@
 # Arquitectura del proyecto — mifin
 
 **Estado:** En desarrollo
-**Versión:** 1.4
+**Versión:** 1.5
 **Última actualización:** 2026-12-23
 
 ## 1. Visión general
@@ -252,6 +252,7 @@ Ambas alternativas se probarán sobre una estructura de layout compartida antes 
 
 - `api/`: cliente HTTP centralizado y manejo del token CSRF. Toda comunicación con la API pasa por él.
 - `app/`: configuración general, como el tema, las rutas y TanStack Query.
+- `components/`: componentes visuales reutilizables.
 - `features/`: funcionalidades, con sus llamadas a la API y sus hooks.
 - `pages/`: páginas asociadas a las rutas.
 

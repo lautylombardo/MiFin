@@ -1,6 +1,6 @@
 # MiFin — Project Context
 
-**Version:** 1.6
+**Version:** 1.7
 **Last updated:** 2026-12-23
 
 ## Project Summary
@@ -165,12 +165,13 @@ Done:
 - Integration tests for all the authentication endpoints, CSRF protection, registration rollback, the one-account-per-user constraint, and the `AddAccounts` migration.
 - Swagger UI at `/swagger`, in development only.
 - Frontend base: Material UI theme, TanStack Query, React Router, and a central API client that sends and renews the CSRF token, with Vitest tests.
+- Authentication in the frontend: registration and login forms, private routes, logout, and session expiration (DEC-041).
 
 Not started:
 
 - Endpoints to view the account and edit its initial balance (Phase 4).
 - `Category` and `Transaction` entities.
-- Registration, login, and application screens. `HomePage` is temporary and only shows whether the API responds.
+- Main layout and application screens. `HomePage` is temporary: it shows the user's email and the logout button.
 - Unit tests. The project only contains the template test.
 
 Known limitations:
@@ -183,8 +184,8 @@ Known limitations:
 
 Phase 3, visual structure and navigation:
 
-1. Create the registration and login screens, and protect the private routes with the current user.
-2. Create the main layout, and evaluate header and sidebar navigation.
+1. Create the main layout, and evaluate header and sidebar navigation.
+2. Create the page structure for the main sections.
 
 Follow the full roadmap in `docs/05-ROADMAP.md`.
 

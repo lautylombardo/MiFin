@@ -1,7 +1,7 @@
 # MiFin — Development Roadmap
 
 **Estado:** En desarrollo
-**Versión:** 1.6
+**Versión:** 1.7
 **Última actualización:** 2026-12-23
 
 ## Objetivo
@@ -70,7 +70,8 @@ Tareas:
 - [x] Configurar TanStack Query y las rutas con React Router.
 - [x] Crear el cliente de API, con envío y renovación del token CSRF.
 - [ ] Crear estructura de páginas.
-- [ ] Crear las pantallas de registro e inicio de sesión, y proteger las rutas privadas.
+- [x] Crear las pantallas de registro e inicio de sesión, y proteger las rutas privadas.
+- [x] Permitir cerrar la sesión y manejar su vencimiento.
 - [ ] Crear layout principal.
 - [ ] Evaluar navegación mediante header y sidebar.
 - [ ] Implementar la opción de navegación seleccionada.

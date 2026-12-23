@@ -1,7 +1,7 @@
 # MiFin — Decisiones Técnicas
 
 **Estado:** En desarrollo
-**Versión:** 1.5
+**Versión:** 1.6
 **Última actualización:** 2026-12-23
 
 ## 1. Objetivo
@@ -273,6 +273,19 @@ No se crearán pantallas independientes para estas operaciones durante el MVP.
 **DEC-025 — Comunicación con la API**
 
 TanStack Query se utilizará para gestionar las consultas, mutaciones y estados de comunicación con el backend.
+
+**DEC-041 — Sesión en el frontend**
+
+La API es la única fuente de verdad sobre la sesión: el frontend la consulta mediante `/api/auth/me` al iniciar o recargar. No se guardará el usuario ni la sesión en el almacenamiento del navegador.
+
+- Todas las rutas son privadas, excepto `/ingresar` y `/registro`.
+- Solo una respuesta 401 indica que la sesión terminó. Ante un error de red o del servidor se conserva la sesión, o se ofrece reintentar si todavía no se conoce.
+- Al terminar la sesión o cambiar el usuario, se eliminan de la memoria los datos cargados.
+- Si la sesión vence, se recuerda la página para volver a ella después de ingresar. Tras un cierre voluntario no se recuerda, porque puede ingresar otra persona.
+- La página se recuerda en el estado de navegación y no en la dirección, para impedir enlaces que redirijan a otros sitios.
+- Si falla la solicitud de cierre, se conserva la sesión y se informa el error, porque la cookie podría seguir siendo válida.
+
+Los cambios de sesión hechos en otra pestaña se detectan al volver a la aplicación o ante el primer 401. No se sincronizarán en tiempo real durante el MVP.
 
 ## 8. Testing
 

@@ -7,11 +7,18 @@ interface ReceivedRequest {
   body: unknown
 }
 
+interface FakeUser {
+  id: string
+  email: string
+}
+
 /** Replaces fetch with an API that binds each token to the current session, like the real one. */
-export function stubFakeApi() {
+export function stubFakeApi(initialUser: FakeUser | null = null) {
   const requests: ReceivedRequest[] = []
   let session = 0
-  let user: { id: string; email: string } | null = null
+  let user = initialUser
+  let failure: (() => Response) | undefined
+  const overrides = new Map<string, () => Response>()
 
   const json = (status: number, body: unknown) => Response.json(body, { status })
   const currentToken = () => `token-${session}`
@@ -22,6 +29,10 @@ export function stubFakeApi() {
   }
 
   const handle = (request: ReceivedRequest): Response => {
+    if (failure) {
+      return failure()
+    }
+
     if (request.path === '/api/auth/csrf-token') {
       return json(200, { token: currentToken() })
     }
@@ -30,8 +41,17 @@ export function stubFakeApi() {
       return user ? json(200, user) : new Response(null, { status: 401 })
     }
 
+    if (request.method === 'GET') {
+      return user ? json(200, { ownerId: user.id }) : new Response(null, { status: 401 })
+    }
+
     if (request.token !== currentToken()) {
       return json(400, { title: 'Invalid token', code: 'invalid_csrf_token' })
+    }
+
+    const override = overrides.get(request.path)
+    if (override) {
+      return override()
     }
 
     switch (request.path) {
@@ -63,6 +83,26 @@ export function stubFakeApi() {
   return {
     requests,
     expireSession: () => changeSession(null),
+    /** The session continues, but the tokens already issued are no longer valid. */
+    expireToken: () => {
+      session++
+    },
+    switchUser: (newUser: FakeUser) => {
+      session++
+      user = newUser
+    },
+    /** Changes the response of a write, or restores it if no response is given. */
+    respondTo: (path: string, response?: () => Response) => {
+      if (response) {
+        overrides.set(path, response)
+      } else {
+        overrides.delete(path)
+      }
+    },
+    /** Makes every request fail until it is called without arguments. */
+    failWith: (newFailure?: () => Response) => {
+      failure = newFailure
+    },
     countOf: (path: string) => requests.filter((request) => request.path === path).length,
   }
 }
