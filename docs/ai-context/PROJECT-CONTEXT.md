@@ -1,6 +1,6 @@
 # MiFin — Project Context
 
-**Version:** 1.1
+**Version:** 1.2
 **Last updated:** 2026-12-23
 
 ## Project Summary
@@ -18,14 +18,15 @@ Future expansion is possible, but the MVP must not include unnecessary complexit
 The initial version includes:
 
 - User registration and login.
-- Email and password authentication.
-- One initial personal account.
+- Email and password authentication, with cookie sessions.
+- A single personal account per user, created automatically at registration.
 - Income and expense transactions.
 - Expense and income categories.
 - Transaction history.
-- Search and filters.
+- Search by description, and filters by date range, category, and type.
 - Basic financial dashboard.
 - Monthly summaries.
+- Charts for income and expense evolution, and expenses by category.
 
 Initial currency: ARS.
 
@@ -41,9 +42,11 @@ Do not implement these features during the MVP unless explicitly requested:
 - Budgets.
 - Savings goals.
 - Recurring transactions.
+- Report export.
 - Investment tracking.
 - Financial projections.
 - Small business management.
+- Two-factor authentication, external login providers, and password recovery.
 
 ## Technology Stack
 
@@ -111,18 +114,21 @@ The frontend communicates with the backend through a REST API.
 - Entity Framework Core 10.
 - Migrations managed through EF Core.
 
-Initial domain entities:
+Existing tables: ASP.NET Core Identity only.
 
-- `ApplicationUser`
+Planned domain entities:
+
 - `Account`
 - `Category`
 - `Transaction`
+
+`ApplicationUser` extends `IdentityUser` and lives in Infrastructure, not in Domain.
 
 Financial data must be associated with its owning user.
 
 Monetary values must use decimal precision.
 
-The initial system uses one personal account and ARS.
+The approved schema is defined in `docs/04-DISEÑO-BASE-DE-DATOS.md`.
 
 ## Development Principles
 
@@ -138,25 +144,46 @@ The initial system uses one personal account and ARS.
 - Keep documentation in Spanish, except AI guidance and project context.
 - Do not implement hypothetical future requirements.
 
-## Current Development Priorities
+## Current State
 
-Follow the roadmap in `docs/05-ROADMAP.md`.
+Phase 1 (project setup) is complete. Phase 2 (authentication, user, and personal account) is in progress.
 
-The next functional milestone is:
+Done:
 
-1. Implement ASP.NET Core Identity.
-2. Configure registration and login.
-3. Protect authenticated endpoints.
-4. Create the basic user profile.
-5. Integrate authentication with the React frontend.
+- ASP.NET Core Identity configured with cookie authentication.
+- `InitialIdentity` migration created and applied to the development database.
 
-After authentication, continue with the visual layout and initial account and category management.
+In progress:
+
+- Registration. `POST /api/auth/register` creates the user and starts the session, and has integration tests. It is **not finished**: it does not create the personal account yet, so it does not satisfy BR-011.
+
+Not started:
+
+- Login, logout, and current user endpoints.
+- Protected endpoints.
+- `Account`, `Category`, and `Transaction` entities.
+- Frontend. It is still the Vite template, with the dependencies installed.
+- Unit tests. The project only contains the template test.
+
+## Next Milestone
+
+Transactional registration with automatic creation of the personal account:
+
+1. Create the `Account` entity, its configuration, and its migration, without altering the Identity tables.
+2. Handle users who registered before accounts existed.
+3. Create the user and the account in one database transaction, rolling back both if either fails.
+4. Issue the authentication cookie only after the transaction commits.
+5. Test the successful flow and the rollback.
+
+Then complete Phase 2 with login, logout, the user profile, and protected endpoints. React integration belongs to Phase 3.
+
+Follow the full roadmap in `docs/05-ROADMAP.md`.
 
 ## Documentation
 
 Before significant changes, review:
 
-- `AGENTS.md`
+- `AGENTS.md` (repository root)
 - `docs/01-PROYECTO.md`
 - `docs/02-REQUERIMIENTOS.md`
 - `docs/03-ARQUITECTURA.md`

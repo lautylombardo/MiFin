@@ -1,7 +1,7 @@
 # MiFin — Decisiones Técnicas
 
 **Estado:** En desarrollo
-**Versión:** 1.1
+**Versión:** 1.2
 **Última actualización:** 2026-12-23
 
 ## 1. Objetivo
@@ -122,6 +122,14 @@ El único cliente previsto es la aplicación web en React, por lo que no se impl
 
 La integración con React requerirá configurar CORS con credenciales y protección CSRF.
 
+**DEC-033 — Registro transaccional**
+
+El usuario y su cuenta personal se crearán en una misma transacción de base de datos. Si falla cualquiera de las dos operaciones, se revertirán ambas.
+
+La cookie de autenticación se generará únicamente después de confirmar la transacción.
+
+Esto evita que existan usuarios registrados sin cuenta.
+
 ## 6. Base de datos y modelo financiero
 
 **DEC-015 — Motor de base de datos**
@@ -136,9 +144,11 @@ La aplicación utilizará exclusivamente pesos argentinos (ARS).
 
 No se implementará soporte para múltiples monedas durante el MVP.
 
-**DEC-017 — Cuenta inicial**
+**DEC-017 — Cuenta única**
 
-El sistema comenzará con una cuenta personal inicial.
+Cada usuario tendrá una única cuenta personal, creada automáticamente al registrarse con saldo inicial 0. Un índice único sobre `Account.UserId` lo garantizará.
+
+Su nombre será `Cuenta personal` y no podrá modificarse durante el MVP. La cuenta no tendrá tipo ni estado, porque no cumplen una función en el alcance actual.
 
 La administración de múltiples cuentas se evaluará en una etapa posterior.
 
@@ -154,6 +164,12 @@ Las categorías permitirán clasificar los movimientos.
 
 Se diferenciarán las categorías de ingresos y gastos para evitar asociaciones incorrectas.
 
+El tipo de una categoría no podrá modificarse después de crearla.
+
+Las categorías no se eliminarán: podrán desactivarse y reactivarse. Una categoría desactivada conservará sus movimientos históricos, pero no podrá asignarse a movimientos nuevos.
+
+No se permitirán categorías con el mismo nombre y tipo para un usuario, aunque una esté desactivada. Para volver a utilizarla, se reactivará la existente.
+
 **DEC-020 — Importes monetarios**
 
 Los importes se representarán utilizando `decimal`.
@@ -165,6 +181,32 @@ No se utilizarán tipos de punto flotante para almacenar valores monetarios.
 Los saldos se calcularán a partir del saldo inicial y los movimientos registrados.
 
 Se evitará mantener información duplicada que pueda generar inconsistencias.
+
+El saldo inicial podrá ser negativo y editarse incluso después de registrar movimientos. El cambio modificará el saldo actual, pero no los movimientos.
+
+**DEC-034 — Fechas**
+
+La fecha de un movimiento se representará con `DateOnly` en .NET y `date` en SQL Server, sin hora ni zona horaria.
+
+Se permitirán fechas futuras, y esos movimientos formarán parte del saldo actual. Prohibirlas obligaría a determinar el día actual según la zona horaria del usuario.
+
+Las fechas técnicas, como `CreatedAt` y `UpdatedAt`, se almacenarán en UTC y se convertirán a hora local únicamente en la interfaz.
+
+**DEC-035 — Integridad mediante claves foráneas compuestas**
+
+Las relaciones de los movimientos con su cuenta y su categoría incluirán al usuario propietario. La relación con la categoría incluirá también el tipo.
+
+De esta forma, la base de datos impedirá asociaciones entre datos de distintos usuarios o tipos aunque falle una validación de la API. Requiere definir claves alternativas en `Accounts` y `Categories`, y agrega algo de configuración en Entity Framework Core.
+
+**DEC-036 — Eliminación de movimientos**
+
+Los movimientos se eliminarán físicamente, con confirmación previa en la interfaz.
+
+No se implementará eliminación lógica durante el MVP.
+
+**DEC-037 — Búsqueda de movimientos**
+
+La búsqueda de texto operará exclusivamente sobre la descripción. Los filtros por fechas, categoría y tipo serán independientes de ella.
 
 ## 7. Frontend
 

@@ -7,16 +7,32 @@ MiFin is a personal finance web application focused initially on expense trackin
 The MVP is designed for personal use and prioritizes:
 
 - User registration and authentication.
-- One initial personal account.
-- Income and expense tracking.
-- Expense categories.
-- Transaction history and filters.
+- A single personal account per user, created automatically at registration.
+- Income and expense tracking in ARS.
+- Income and expense categories.
+- Transaction history, description search, and filters.
 - Basic financial dashboard.
 - Monthly summaries.
 
 The project should remain small and maintainable during its initial development.
 
 Future expansion is possible, but hypothetical requirements must not increase the complexity of the MVP.
+
+### Out of Scope
+
+Do not implement these features during the MVP unless explicitly requested:
+
+- Multiple accounts.
+- Transfers between accounts.
+- Multiple currencies.
+- Budgets.
+- Savings goals.
+- Recurring transactions.
+- Report export.
+- Investment tracking.
+- Financial projections.
+- Small business management.
+- Two-factor authentication, external login providers, and password recovery.
 
 ## Documentation First
 
@@ -25,10 +41,10 @@ Before implementing a feature, review the relevant documentation:
 1. `docs/01-PROYECTO.md`
 2. `docs/02-REQUERIMIENTOS.md`
 3. `docs/03-ARQUITECTURA.md`
-4. `docs/04-DISEÑO-BASE-DE-DATOS.md` when database changes are involved.
+4. `docs/04-DISEÑO-BASE-DE-DATOS.md` when database changes are involved. It is the approved schema design.
 5. `docs/05-ROADMAP.md`
 6. `docs/06-DECISIONES-TECNICAS.md`
-7. `docs/ai-context/PROJECT-CONTEXT.md`
+7. `docs/ai-context/PROJECT-CONTEXT.md` for the current state and next milestone.
 
 Do not assume that a future feature is part of the current scope.
 
@@ -62,13 +78,15 @@ Do not introduce microservices.
 
 - Use C# and .NET 10.
 - Use ASP.NET Core Web API.
-- Use ASP.NET Core Identity for authentication.
+- Use ASP.NET Core Identity with cookie authentication. Do not add JWT or bearer tokens.
+- Define the authentication service contract in Application and implement it in Infrastructure.
 - Use Entity Framework Core for persistence.
 - Use SQL Server as the initial database.
 - Use asynchronous methods for I/O operations.
 - Validate incoming data.
 - Handle errors consistently.
 - Use decimal types for monetary values.
+- Use `DateOnly` for transaction dates and UTC for technical timestamps.
 - Keep business rules in the appropriate domain or application layer.
 - Keep database-specific implementation details in Infrastructure.
 - Use dependency injection.
@@ -102,7 +120,9 @@ Use English for:
 - Variables.
 - Database objects.
 - API endpoints.
-- Files and folders.
+- Code files and folders.
+
+Write project documentation in Spanish, except this file and `PROJECT-CONTEXT.md`.
 
 Use descriptive names.
 
@@ -145,23 +165,31 @@ Do not introduce technologies simply because they are common in larger systems.
 
 - Use Entity Framework Core migrations.
 - Review relationships and constraints.
+- Do not edit migrations that have already been applied. `InitialIdentity` must remain intact.
+- Check that new migrations do not recreate or alter the Identity tables.
 - Preserve historical data where required.
 - Never change database structure without understanding its impact.
 - Do not store monetary values using float or double.
 - Associate financial data with its owning user.
 - Validate ownership when accessing related records.
 
-Do not implement multiple accounts or transfers during the MVP unless explicitly requested.
+Key rules:
+
+- Create the user and their account in one database transaction. Issue the authentication cookie only after it commits.
+- Calculate the current balance; never store it.
+- Keep the composite foreign keys that tie transactions to accounts and categories of the same user, and to categories of the same type.
+- Deactivate categories instead of deleting them. Delete transactions physically.
 
 ## Security
 
-- Never hardcode secrets.
+- Never hardcode, commit, or print secrets.
 - Use environment variables or appropriate secret management.
 - Do not expose sensitive information in API responses or logs.
 - Validate incoming data on the backend.
 - Do not assume that client-side validation replaces backend validation.
 - Protect endpoints that require authentication.
 - Ensure users can only access their own financial data.
+- Take the owner from the authenticated user, never from the request.
 
 ## Documentation Maintenance
 

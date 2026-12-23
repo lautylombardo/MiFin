@@ -1,57 +1,124 @@
 # mifin
 
-Personal finance management application.
+Aplicación web para administrar finanzas personales.
 
-## Overview
+mifin permitirá registrar ingresos y gastos, clasificarlos por categorías y consultar el saldo, el historial y los resúmenes mensuales. La primera versión contempla una única cuenta personal por usuario y opera en pesos argentinos (ARS).
 
-mifin is a web application designed to help individuals manage their personal finances.
+## Estado del proyecto
 
-The initial version focuses on tracking income, expenses, financial accounts, categories, and monthly balances.
+En desarrollo. Todavía no hay una versión utilizable.
 
-## Technology Stack
+| Área | Estado |
+|---|---|
+| Preparación del proyecto (fase 1) | Completada |
+| Autenticación, usuario y cuenta personal (fase 2) | En curso |
+| Interfaz web | Sin comenzar; contiene la plantilla inicial de Vite |
 
-### Backend
-- C#
-- .NET 10
-- ASP.NET Core Web API
-- Entity Framework Core
-- SQL Server
-- Clean Architecture
+Identity y su migración inicial ya están configurados. El próximo objetivo es completar el registro de usuarios, con la creación automática de la cuenta personal.
 
-### Frontend
-- React
-- TypeScript
-- Vite
-- Material UI
-- TanStack Query
-- React Hook Form
-- Zod
-- Recharts
+El plan completo está en el [roadmap](docs/05-ROADMAP.md).
 
-### Infrastructure and Testing
-- Docker
-- Docker Compose
-- xUnit
-- Vitest
-- React Testing Library
-- GitHub Actions
+## Tecnologías
 
-## Repository Structure
+- **Backend:** C#, .NET 10, ASP.NET Core Web API, ASP.NET Core Identity, Entity Framework Core 10 y SQL Server 2022, con Clean Architecture.
+- **Frontend:** React, TypeScript, Vite, Material UI, TanStack Query, React Hook Form, Zod y Recharts.
+- **Pruebas:** xUnit, Vitest y React Testing Library.
+- **Infraestructura:** Docker Compose. GitHub Actions está previsto para la fase 8.
+
+## Estructura del repositorio
 
 ```text
 mifin/
 ├── backend/
-├── frontend/
+│   ├── MiFin.slnx
+│   ├── src/
+│   │   ├── MiFin.Api/
+│   │   ├── MiFin.Application/
+│   │   ├── MiFin.Domain/
+│   │   └── MiFin.Infrastructure/
+│   └── tests/
+│       ├── MiFin.IntegrationTests/
+│       └── MiFin.UnitTests/
 ├── docs/
+│   └── ai-context/
+├── frontend/
 ├── AGENTS.md
 ├── README.md
-└── docker-compose.yml
+├── docker-compose.yml
+└── global.json
 ```
 
-## Project Status
+## Requisitos
 
-Initial setup and documentation.
+- SDK de .NET 10.0.405 o una versión 10.0 posterior.
+- Node.js 24.
+- Docker con Docker Compose.
+- Herramienta `dotnet-ef` 10: `dotnet tool install --global dotnet-ef --version 10.0.16`
 
-## Documentation
+## Ejecución local
 
-See the `docs/` directory for project requirements, architecture, database design, and development roadmap.
+Todos los comandos se ejecutan desde la raíz del repositorio.
+
+### 1. Base de datos
+
+Crear un archivo `.env` en la raíz con una contraseña para SQL Server. Debe tener al menos 8 caracteres y combinar mayúsculas, minúsculas, números o símbolos:
+
+```text
+MSSQL_SA_PASSWORD=<contraseña>
+```
+
+Iniciar SQL Server:
+
+```bash
+docker compose up -d
+```
+
+### 2. Backend
+
+Guardar la cadena de conexión en los secretos de usuario, con la misma contraseña:
+
+```bash
+dotnet user-secrets set "ConnectionStrings:MiFinConnection" "Server=localhost,1433;Database=MiFinDb;User Id=sa;Password=<contraseña>;Encrypt=True;TrustServerCertificate=True" --project backend/src/MiFin.Api
+```
+
+Confiar en el certificado de desarrollo, aplicar las migraciones e iniciar la API:
+
+```bash
+dotnet dev-certs https --trust
+dotnet ef database update --project backend/src/MiFin.Infrastructure --startup-project backend/src/MiFin.Api
+dotnet run --project backend/src/MiFin.Api --launch-profile https
+```
+
+La API queda disponible en `https://localhost:7183`. El perfil `https` es necesario porque la cookie de sesión solo se envía por HTTPS. Para comprobar la conexión con la base de datos, abrir `https://localhost:7183/health/database`.
+
+### 3. Frontend
+
+```bash
+npm ci --prefix frontend
+npm run dev --prefix frontend
+```
+
+## Pruebas
+
+```bash
+dotnet test backend/MiFin.slnx
+```
+
+Las pruebas de integración requieren SQL Server en ejecución y la cadena de conexión configurada. Utilizan una base de datos temporal, que se elimina al terminar.
+
+Si la API está en ejecución, hay que detenerla antes de ejecutar las pruebas para que no bloquee la compilación.
+
+## Seguridad
+
+El archivo `.env` y las cadenas de conexión no deben subirse al repositorio.
+
+## Documentación
+
+- [Visión general](docs/01-PROYECTO.md)
+- [Requerimientos](docs/02-REQUERIMIENTOS.md)
+- [Arquitectura](docs/03-ARQUITECTURA.md)
+- [Diseño de base de datos](docs/04-DISEÑO-BASE-DE-DATOS.md)
+- [Roadmap](docs/05-ROADMAP.md)
+- [Decisiones técnicas](docs/06-DECISIONES-TECNICAS.md)
+- [Instrucciones para herramientas de IA](AGENTS.md)
+- [Contexto actual del proyecto](docs/ai-context/PROJECT-CONTEXT.md)

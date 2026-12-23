@@ -1,5 +1,9 @@
 # Arquitectura del proyecto — mifin
 
+**Estado:** En desarrollo
+**Versión:** 1.2
+**Última actualización:** 2026-12-23
+
 ## 1. Visión general
 
 mifin utiliza una arquitectura de aplicación web cliente-servidor, con una API REST desarrollada en .NET y un frontend independiente desarrollado en React.
@@ -153,11 +157,11 @@ Las entidades de negocio se mapearán mediante configuraciones de Entity Framewo
 ### 5.1. Entidades principales previstas
 
 - **ApplicationUser:** representa al usuario registrado y autenticado. Se integrará con ASP.NET Core Identity.
-- **Account:** representa una cuenta o medio donde el usuario administra su dinero.
+- **Account:** representa la cuenta personal del usuario. Cada usuario tiene una sola.
 - **Category:** representa una categoría de ingreso o gasto.
-- **Transaction:** representa un ingreso o gasto asociado a una cuenta.
+- **Transaction:** representa un ingreso o gasto asociado a la cuenta del usuario.
 
-Las entidades de negocio y sus relaciones se definirán antes de generar las migraciones correspondientes.
+Los campos, relaciones, restricciones e índices se definen en `04-DISEÑO-BASE-DE-DATOS.md`.
 
 ## 6. Autenticación y autorización
 
@@ -173,15 +177,35 @@ La autenticación se implementará utilizando ASP.NET Core Identity.
 
 Las sesiones se administrarán mediante las cookies de ASP.NET Core Identity. La API expondrá endpoints de registro, inicio y cierre de sesión.
 
+La cookie será `HttpOnly`, `Secure` y `SameSite=Lax`. Ante solicitudes sin autenticación o sin permisos, la API responderá con los códigos 401 y 403 en lugar de redirigir.
+
+La integración con React requerirá definir CORS con credenciales y protección CSRF.
+
 No se implementará inicialmente un servidor JWT propio ni lógica manual de emisión y validación de JWT.
 
 La verificación en dos pasos, los proveedores externos y la recuperación de contraseña quedan fuera del alcance inicial.
 
-### 6.1. Usuario y datos financieros
+### 6.1. Registro y cuenta personal
 
-El usuario autenticado será el propietario de sus cuentas, categorías y movimientos.
+El registro crea el usuario y su cuenta personal como una única operación:
+
+1. Iniciar una transacción de base de datos.
+2. Crear el usuario mediante Identity.
+3. Crear la cuenta `Cuenta personal` con saldo inicial 0.
+4. Confirmar la transacción.
+5. Generar la cookie de autenticación.
+
+Si falla la creación del usuario o de la cuenta, se revierte la transacción completa y no se genera la cookie.
+
+Application define el contrato del servicio de autenticación. Infrastructure lo implementa y coordina Identity, la persistencia y la transacción.
+
+### 6.2. Usuario y datos financieros
+
+El usuario autenticado será el propietario de su cuenta, sus categorías y sus movimientos.
 
 Las operaciones sobre estos recursos deberán validar la pertenencia al usuario autenticado. No será suficiente con recibir un identificador de recurso desde el frontend.
+
+La base de datos reforzará esta protección mediante claves foráneas compuestas, que impiden asociar un movimiento a una cuenta o categoría de otro usuario.
 
 El modelo de usuario de Identity se implementará en Infrastructure, evitando que Domain dependa del framework de autenticación.
 
@@ -200,7 +224,7 @@ OpenAPI se utilizará para documentar y probar los endpoints durante el desarrol
 El frontend estará ubicado en:
 
 ```text
-frontend/mifin-web/
+frontend/
 ```
 
 Se desarrollará con React y TypeScript utilizando Vite.
@@ -210,7 +234,7 @@ Se desarrollará con React y TypeScript utilizando Vite.
 - Autenticación.
 - Dashboard.
 - Movimientos.
-- Cuentas.
+- Cuenta personal.
 - Categorías.
 - Perfil.
 
@@ -231,7 +255,7 @@ Ambas alternativas se probarán sobre una estructura de layout compartida antes 
 - Material UI: componentes visuales.
 - Recharts: visualizaciones del dashboard.
 
-La sección de movimientos reunirá ingresos y gastos en una única pantalla. El alta y la consulta del detalle comenzarán mediante diálogos, evitando crear pantallas independientes sin necesidad.
+La sección de movimientos reunirá ingresos y gastos en una única pantalla. El alta, la edición y la consulta del detalle comenzarán mediante diálogos, evitando crear pantallas independientes sin necesidad.
 
 ## 9. Estrategia de desarrollo
 
@@ -239,14 +263,13 @@ El desarrollo se realizará por funcionalidades verticales: cada etapa incluirá
 
 Orden inicial:
 
-1. Autenticación y usuario.
+1. Autenticación, usuario y creación de la cuenta personal.
 2. Estructura visual y navegación.
-3. Cuentas.
-4. Categorías.
-5. Registro y administración de movimientos.
-6. Grilla de movimientos, filtros y detalles.
-7. Dashboard.
-8. Calidad, testing y automatización.
+3. Cuenta personal y categorías.
+4. Registro y administración de movimientos.
+5. Historial, búsqueda y filtros.
+6. Dashboard y resúmenes.
+7. Calidad, testing y automatización.
 
 El backend se implementará y probará antes de conectar cada funcionalidad con React.
 
@@ -281,6 +304,7 @@ El archivo `.env` no debe subirse a Git.
 - Mantener las reglas de negocio independientes de la infraestructura.
 - Validar la propiedad de los recursos en el backend.
 - Utilizar tipos decimales para representar importes monetarios.
+- Almacenar las fechas técnicas en UTC y convertirlas a hora local únicamente en la interfaz.
 - Mantener identificadores y código en inglés.
 - Mantener la documentación en español.
 - Actualizar la documentación cuando cambien requisitos o decisiones.

@@ -1,7 +1,7 @@
 # MiFin — Visión General
 
 **Estado:** En desarrollo
-**Versión:** 1.1
+**Versión:** 1.2
 **Última actualización:** 2026-12-23
 
 ## 1. Descripción del proyecto
@@ -30,7 +30,7 @@ La arquitectura deberá permitir incorporar nuevas funcionalidades progresivamen
 
 Una persona que necesita organizar sus finanzas personales, registrar sus gastos y comprender mejor sus hábitos de consumo.
 
-El sistema comenzará con un usuario personal y una cuenta inicial.
+Cada usuario tendrá una única cuenta personal, creada automáticamente al registrarse.
 
 ### Evolución futura
 
@@ -44,13 +44,14 @@ La primera versión deberá incluir:
 
 - Registro e inicio de sesión mediante email y contraseña.
 - Perfil básico del usuario.
-- Una cuenta personal inicial.
+- Una única cuenta personal por usuario, con saldo inicial editable.
 - Registro de ingresos y gastos.
-- Categorías para clasificar movimientos.
+- Categorías para clasificar movimientos, con posibilidad de desactivarlas sin perder el historial.
 - Historial de movimientos.
-- Búsqueda y filtros.
+- Búsqueda y filtros por rango de fechas, categoría y tipo.
 - Dashboard con información resumida.
-- Balance mensual y reportes básicos.
+- Resumen mensual de ingresos, gastos y balance.
+- Gráficos de evolución de ingresos y gastos, y de distribución de gastos por categoría.
 
 El objetivo del MVP no es reemplazar un sistema contable ni ofrecer asesoramiento financiero. Es proporcionar una herramienta práctica para registrar y controlar las finanzas personales.
 
@@ -121,6 +122,8 @@ Cada movimiento tendrá un tipo que permitirá identificar su naturaleza:
 
 - `Income`: ingreso.
 - `Expense`: gasto.
+
+Cada movimiento tendrá una fecha, sin hora.
 
 Los importes se almacenarán utilizando tipos decimales para evitar errores de precisión monetaria.
 
