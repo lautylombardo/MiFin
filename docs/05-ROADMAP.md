@@ -1,155 +1,188 @@
-# **MiFin Manager — Development Roadmap**
+# MiFin — Development Roadmap
 
-**Estado:** Borrador inicial  
-**Versión:** 1.0  
-**Última actualización:** 2026-12-22
+**Estado:** Borrador inicial
+**Versión:** 1.1
+**Última actualización:** 2026-12-23
 
-## **Objetivo**
+## Objetivo
 
-Organizar el desarrollo en etapas pequeñas y verificables.
+Organizar el desarrollo de MiFin en etapas pequeñas y verificables.
 
-El objetivo es obtener una aplicación funcional lo antes posible, incorporando progresivamente buenas prácticas de desarrollo.
+El objetivo inicial es construir una aplicación web personal que permita registrar y controlar gastos, consultar movimientos y visualizar información básica sobre las finanzas.
 
-## **Fase 1 — Preparación del proyecto**
+El proyecto comenzará con un alcance reducido, evitando implementar funcionalidades que no sean necesarias para el uso personal.
 
-Objetivo: preparar el repositorio y el entorno de desarrollo.
+La arquitectura deberá permitir futuras ampliaciones sin introducir complejidad innecesaria en el MVP.
 
-Tareas:
+## Fase 1 — Preparación del proyecto
 
-* Crear repositorio Git.  
-* Crear estructura de carpetas.  
-* Crear solución .NET.  
-* Crear proyectos de Clean Architecture.  
-* Inicializar frontend con React y TypeScript.  
-* Configurar SQL Server.  
-* Configurar Docker Compose.  
-* Configurar variables de entorno.  
-* Crear documentación inicial.
-
-Resultado esperado: backend, frontend y base de datos preparados para comenzar el desarrollo.
-
-## **Fase 2 — Backend inicial**
-
-Objetivo: implementar la estructura funcional del backend.
+**Objetivo:** preparar el repositorio y el entorno de desarrollo.
 
 Tareas:
 
-* Configurar Entity Framework Core.  
-* Configurar conexión con SQL Server.  
-* Crear entidades principales.  
-* Configurar relaciones.  
-* Crear migración inicial.  
-* Implementar repositorios necesarios.  
-* Configurar manejo global de errores.  
-* Configurar validaciones.  
-* Publicar documentación OpenAPI.
+- Crear repositorio Git.
+- Crear estructura de carpetas.
+- Crear solución .NET.
+- Crear proyectos de Clean Architecture.
+- Inicializar frontend con React y TypeScript.
+- Configurar SQL Server.
+- Configurar Docker Compose.
+- Configurar variables de entorno.
+- Crear documentación inicial.
 
-Resultado esperado: backend conectado a SQL Server y preparado para implementar casos de uso.
+**Resultado esperado:** backend, frontend y base de datos preparados para comenzar el desarrollo.
 
-## **Fase 3 — Gestión de cuentas y categorías**
+## Fase 2 — Autenticación y usuario
 
-Objetivo: permitir administrar los elementos básicos del sistema.
-
-Tareas:
-
-* Crear cuenta.  
-* Consultar cuentas.  
-* Modificar cuenta.  
-* Desactivar cuenta.  
-* Crear categoría.  
-* Consultar categorías.  
-* Modificar categoría.  
-* Desactivar categoría.  
-* Agregar pruebas automatizadas.
-
-Resultado esperado: gestión básica de cuentas y categorías mediante la API.
-
-## **Fase 4 — Gestión de transacciones**
-
-Objetivo: permitir registrar y consultar movimientos financieros.
+**Objetivo:** permitir el acceso seguro a la aplicación mediante una cuenta personal.
 
 Tareas:
 
-* Registrar ingresos.  
-* Registrar gastos.  
-* Consultar historial.  
-* Filtrar movimientos.  
-* Modificar transacciones.  
-* Eliminar transacciones.  
-* Implementar reglas de negocio.  
-* Implementar pruebas unitarias y de integración.
+- Integrar ASP.NET Core Identity.
+- Configurar registro e inicio de sesión.
+- Utilizar email y contraseña.
+- Implementar cierre de sesión.
+- Proteger los endpoints que requieran autenticación.
+- Crear el perfil básico del usuario.
+- Configurar persistencia de usuarios.
+- Implementar pruebas de autenticación.
 
-Resultado esperado: registro completo de movimientos financieros.
+**Resultado esperado:** un usuario puede registrarse, iniciar sesión y acceder a sus datos de forma autenticada.
 
-## **Fase 5 — Frontend inicial**
+## Fase 3 — Estructura visual y navegación
 
-Objetivo: conectar la interfaz con la API.
-
-Tareas:
-
-* Crear layout principal.  
-* Crear navegación.  
-* Implementar pantalla de cuentas.  
-* Implementar formularios.  
-* Implementar pantalla de categorías.  
-* Implementar historial de transacciones.  
-* Conectar endpoints mediante TanStack Query.  
-* Gestionar estados de carga y errores.
-
-Resultado esperado: aplicación web capaz de administrar cuentas, categorías y movimientos.
-
-## **Fase 6 — Dashboard y reportes**
-
-Objetivo: proporcionar información resumida de las finanzas.
+**Objetivo:** construir la estructura principal de la aplicación.
 
 Tareas:
 
-* Mostrar saldo de cuentas.  
-* Calcular ingresos del período.  
-* Calcular gastos del período.  
-* Calcular balance mensual.  
-* Mostrar gráficos.  
-* Mostrar distribución de gastos por categoría.
+- Crear layout principal.
+- Evaluar navegación mediante header y sidebar.
+- Implementar la opción de navegación seleccionada.
+- Crear estructura de páginas.
+- Implementar componentes visuales reutilizables.
+- Configurar tema y estilos con Material UI.
+- Integrar el frontend con la autenticación.
 
-Resultado esperado: dashboard funcional con información financiera básica.
+**Resultado esperado:** aplicación navegable con una estructura visual consistente.
 
-## **Fase 7 — Calidad y automatización**
+## Fase 4 — Gestión básica de cuentas y categorías
 
-Objetivo: mejorar la confiabilidad del sistema.
+**Objetivo:** preparar los elementos necesarios para clasificar los movimientos.
 
 Tareas:
 
-* Revisar cobertura de pruebas.  
-* Agregar pruebas de integración.  
-* Agregar pruebas de componentes frontend.  
-* Configurar GitHub Actions.  
-* Automatizar build y tests.  
-* Revisar manejo de errores.  
-* Revisar seguridad.  
-* Actualizar documentación.
+- Crear una cuenta personal inicial.
+- Permitir consultar los datos de la cuenta.
+- Definir la estructura para incorporar más cuentas en el futuro.
+- Crear categorías de gastos.
+- Permitir consultar categorías.
+- Permitir crear y modificar categorías.
+- Permitir desactivar categorías.
+- Implementar validaciones y pruebas.
 
-Resultado esperado: proyecto con validaciones automáticas y un flujo de desarrollo reproducible.
+**Resultado esperado:** el usuario dispone de una cuenta personal inicial y categorías para organizar sus gastos.
 
-## **Fase 8 — Evolución**
+La administración de múltiples cuentas se incorporará cuando el control básico de movimientos esté consolidado.
 
-Las siguientes funcionalidades se evaluarán después de completar el MVP:
+## Fase 5 — Registro y administración de movimientos
 
-* Presupuestos.  
-* Objetivos de ahorro.  
-* Múltiples monedas.  
-* Exportación de reportes.  
-* Autenticación y múltiples usuarios.  
-* Seguimiento de inversiones.  
-* Proyecciones financieras.  
-* Funcionalidades para pequeños negocios.
+**Objetivo:** implementar la funcionalidad principal de MiFin.
 
-## **Criterio para avanzar entre fases**
+Tareas:
+
+- Crear sección única de movimientos.
+- Registrar gastos.
+- Registrar ingresos básicos cuando sean necesarios para el control del saldo.
+- Seleccionar categoría.
+- Registrar importe, descripción y fecha.
+- Consultar movimientos.
+- Modificar movimientos.
+- Eliminar movimientos.
+- Validar importes y datos obligatorios.
+- Implementar pruebas unitarias y de integración.
+
+**Resultado esperado:** el usuario puede registrar y administrar sus movimientos financieros desde una única sección.
+
+## Fase 6 — Historial y filtros
+
+**Objetivo:** facilitar la consulta y organización de los movimientos registrados.
+
+Tareas:
+
+- Crear grilla de movimientos.
+- Mostrar tipo, importe, categoría y fecha.
+- Implementar filtros por período.
+- Implementar filtros por categoría.
+- Permitir consultar el detalle de un movimiento.
+- Implementar formularios de alta y edición mediante diálogos.
+- Gestionar estados de carga, errores y resultados vacíos.
+
+**Resultado esperado:** historial de movimientos funcional y fácil de consultar.
+
+## Fase 7 — Dashboard
+
+**Objetivo:** ofrecer una visión general de las finanzas personales.
+
+Tareas:
+
+- Mostrar saldo disponible.
+- Calcular gastos del período.
+- Mostrar ingresos del período.
+- Calcular balance mensual.
+- Mostrar distribución de gastos por categoría.
+- Incorporar gráficos básicos.
+- Permitir consultar distintos períodos.
+
+**Resultado esperado:** dashboard con información financiera resumida y útil para el control personal.
+
+## Fase 8 — Calidad y automatización
+
+**Objetivo:** mejorar la confiabilidad y mantenibilidad del proyecto.
+
+Tareas:
+
+- Revisar cobertura de pruebas.
+- Completar pruebas unitarias.
+- Completar pruebas de integración.
+- Agregar pruebas de componentes frontend.
+- Configurar GitHub Actions.
+- Automatizar build y tests.
+- Revisar manejo de errores.
+- Revisar seguridad y autorización.
+- Actualizar documentación.
+- Verificar configuración de despliegue.
+
+**Resultado esperado:** aplicación estable, con validaciones automáticas y un flujo de desarrollo reproducible.
+
+## Fase 9 — Evolución futura
+
+Las siguientes funcionalidades se evaluarán una vez que el MVP esté funcionando correctamente.
+
+### Ampliaciones de gestión personal
+
+- Administración de múltiples cuentas.
+- Transferencias entre cuentas.
+- Presupuestos.
+- Objetivos de ahorro.
+- Movimientos recurrentes.
+- Exportación de reportes.
+- Múltiples monedas.
+
+### Ampliaciones avanzadas
+
+- Seguimiento de inversiones.
+- Proyecciones financieras.
+- Reportes avanzados.
+- Funcionalidades para pequeños negocios.
+
+Estas funcionalidades no forman parte del alcance inicial.
+
+## Criterio para avanzar entre fases
 
 Una fase se considerará terminada cuando:
 
-1. Las funcionalidades previstas estén implementadas.  
-2. Los criterios de aceptación estén cumplidos.  
-3. Las pruebas correspondientes estén ejecutadas.  
-4. No existan errores conocidos que bloqueen la siguiente etapa.  
+1. Las funcionalidades previstas estén implementadas.
+2. Los criterios de aceptación estén cumplidos.
+3. Las pruebas correspondientes estén ejecutadas.
+4. No existan errores conocidos que bloqueen la siguiente etapa.
 5. La documentación relevante esté actualizada.
-

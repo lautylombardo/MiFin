@@ -1,209 +1,268 @@
-# **MiFin Manager — Architecture Decision Records**
+# MiFin — Decisiones Técnicas
 
-**Estado:** Borrador inicial  
-**Versión:** 1.0  
-**Última actualización:** 2026-12-22
+**Estado:** En desarrollo
+**Versión:** 1.1
+**Última actualización:** 2026-12-23
 
-Este documento registra las decisiones técnicas importantes del proyecto y sus justificaciones.
+## 1. Objetivo
 
-Las decisiones podrán revisarse si aparecen nuevos requisitos o limitaciones.
+Este documento registra las principales decisiones técnicas y de diseño adoptadas durante el desarrollo de MiFin.
 
----
+Su objetivo es mantener criterios consistentes, evitar decisiones contradictorias y documentar los motivos detrás de las elecciones realizadas.
 
-## **ADR-001 — Utilizar Clean Architecture**
+El proyecto prioriza la simplicidad y la mantenibilidad durante el MVP, permitiendo incorporar nuevas funcionalidades cuando exista una necesidad concreta.
 
-**Estado:** Aceptada
+## 2. Enfoque general
 
-### **Contexto**
+**DEC-001 — Desarrollo incremental**
 
-El proyecto debe permitir incorporar funcionalidades progresivamente y mantener separadas las reglas de negocio de los detalles técnicos.
+El desarrollo se realizará en etapas pequeñas y verificables.
 
-### **Decisión**
+Cada funcionalidad se implementará de forma vertical, contemplando backend, persistencia, frontend y pruebas correspondientes.
 
-Utilizar Clean Architecture con cuatro proyectos:
+**DEC-002 — Simplicidad inicial**
 
-* Api.  
-* Application.  
-* Domain.  
-* Infrastructure.
+MiFin comenzará como una aplicación personal para el control de gastos y movimientos financieros.
 
-### **Consecuencias**
+No se incorporarán funcionalidades avanzadas ni abstracciones innecesarias durante el MVP.
 
-Ventajas:
+**DEC-003 — Evolución progresiva**
 
-* Separación de responsabilidades.  
-* Mayor facilidad para probar la lógica de negocio.  
-* Menor acoplamiento con frameworks y herramientas externas.
+La solución deberá permitir futuras ampliaciones, pero no se implementarán anticipadamente funcionalidades que todavía no formen parte de las necesidades del proyecto.
 
-Desventajas:
+## 3. Arquitectura
 
-* Mayor estructura inicial.  
-* Más archivos y configuraciones.  
-* Puede generar complejidad si se aplica de forma excesiva.
+**DEC-004 — Clean Architecture**
 
-La arquitectura deberá mantenerse simple y adaptada al tamaño del proyecto.
+El backend utilizará una estructura de cuatro proyectos:
 
----
+- `MiFin.Api`
+- `MiFin.Application`
+- `MiFin.Domain`
+- `MiFin.Infrastructure`
 
-## **ADR-002 — Utilizar SQL Server**
+Cada proyecto tendrá responsabilidades diferenciadas y dependencias controladas.
 
-**Estado:** Aceptada
+**DEC-005 — Monolito modular**
 
-### **Contexto**
+La aplicación comenzará como un monolito modular.
 
-El desarrollador ya tiene experiencia trabajando con SQL Server y Entity Framework Core.
+No se utilizarán microservicios durante el MVP.
 
-### **Decisión**
+**DEC-006 — API REST**
 
-Utilizar SQL Server como motor de base de datos inicial.
+El frontend se comunicará con el backend mediante una API REST.
 
-### **Consecuencias**
+No se permitirá el acceso directo del frontend a SQL Server.
 
-* Reutilización de conocimientos existentes.  
-* Integración directa con Entity Framework Core.  
-* Menor curva de aprendizaje en la etapa inicial.
+## 4. Backend
 
-No se descarta evaluar otros motores en el futuro.
+**DEC-007 — Tecnologías**
 
----
+Se utilizarán:
 
-## **ADR-003 — Utilizar React y TypeScript**
+- C#.
+- .NET 10.
+- ASP.NET Core Web API.
+- Entity Framework Core 10.
+- SQL Server 2022.
 
-**Estado:** Aceptada
+**DEC-008 — Persistencia**
 
-### **Contexto**
+Entity Framework Core será el mecanismo principal de acceso a datos.
 
-El sistema requiere una interfaz web interactiva y el desarrollador busca profundizar sus conocimientos de frontend.
+Las modificaciones del esquema se administrarán mediante migraciones.
 
-### **Decisión**
+**DEC-009 — Separación de responsabilidades**
 
-Utilizar React con TypeScript y Vite.
+Las reglas de negocio no deberán depender de los detalles de infraestructura.
 
-Material UI será la biblioteca inicial de componentes.
+Los endpoints no deberán concentrar la lógica de negocio ni acceder directamente a la base de datos.
 
-### **Consecuencias**
+**DEC-010 — Validaciones**
 
-* Separación entre frontend y backend.  
-* Tipado estático en el frontend.  
-* Desarrollo de componentes reutilizables.  
-* Mayor facilidad para mantener la interfaz a medida que crece.
+Las validaciones deberán realizarse en el backend.
 
----
+El frontend podrá incorporar validaciones adicionales para mejorar la experiencia de usuario, pero no reemplazará las validaciones del servidor.
 
-## **ADR-004 — Comenzar con un monolito**
+## 5. Autenticación y usuarios
 
-**Estado:** Aceptada
+**DEC-011 — ASP.NET Core Identity**
 
-### **Contexto**
+La autenticación se implementará utilizando ASP.NET Core Identity.
 
-El proyecto comienza como una aplicación personal con un alcance reducido.
+No se desarrollará un sistema propio de almacenamiento y administración de contraseñas.
 
-No existe una necesidad actual de distribuir funcionalidades entre servicios independientes.
+**DEC-012 — Credenciales**
 
-### **Decisión**
+El acceso inicial utilizará:
 
-Desarrollar un monolito modular con una API REST.
+- Email.
+- Contraseña.
 
-### **Consecuencias**
+No se incorporará un nombre de usuario independiente como credencial de acceso.
 
-* Menor complejidad de infraestructura.  
-* Desarrollo y despliegue más sencillos.  
-* Menor cantidad de componentes que mantener.
+**DEC-013 — Seguridad inicial**
 
-La separación modular deberá permitir una evolución futura sin asumir que será necesario migrar a microservicios.
+No se implementará autenticación de dos factores durante el MVP.
 
----
+Se utilizarán los mecanismos de seguridad proporcionados por Identity.
 
-## **ADR-005 — Utilizar Docker para el entorno local**
+**DEC-014 — Propiedad de los datos**
 
-**Estado:** Aceptada
+Los recursos financieros estarán asociados al usuario autenticado.
 
-### **Contexto**
+El backend será responsable de verificar que cada usuario solamente pueda acceder y modificar sus propios datos.
 
-Se busca reproducibilidad del entorno y facilidad para levantar los servicios necesarios.
+**DEC-032 — Autenticación mediante cookies**
 
-### **Decisión**
+Las sesiones se administrarán mediante las cookies de ASP.NET Core Identity.
 
-Utilizar Docker y Docker Compose, comenzando por SQL Server.
+El único cliente previsto es la aplicación web en React, por lo que no se implementará JWT propio en el alcance inicial. El navegador enviará la cookie automáticamente y no será necesario emitir, renovar ni almacenar tokens manualmente.
 
-### **Consecuencias**
+La integración con React requerirá configurar CORS con credenciales y protección CSRF.
 
-* Entorno de desarrollo más reproducible.  
-* Menor dependencia de instalaciones locales específicas.  
-* Facilidad para incorporar otros servicios cuando sean necesarios.
+## 6. Base de datos y modelo financiero
 
-La configuración inicial deberá mantenerse liviana.
+**DEC-015 — Motor de base de datos**
 
----
+Se utilizará SQL Server 2022.
 
-## **ADR-006 — Incorporar testing desde el inicio**
+La base de datos de desarrollo se denominará `MiFinDb` y se ejecutará mediante Docker Compose.
 
-**Estado:** Aceptada
+**DEC-016 — Moneda inicial**
 
-### **Contexto**
+La aplicación utilizará exclusivamente pesos argentinos (ARS).
 
-El proyecto también tiene un objetivo educativo: aprender a desarrollar software con buenas prácticas.
+No se implementará soporte para múltiples monedas durante el MVP.
 
-### **Decisión**
+**DEC-017 — Cuenta inicial**
 
-Incorporar pruebas automatizadas progresivamente.
+El sistema comenzará con una cuenta personal inicial.
 
-Backend:
+La administración de múltiples cuentas se evaluará en una etapa posterior.
 
-* xUnit.
+**DEC-018 — Movimientos unificados**
 
-Frontend:
+Los ingresos y gastos se administrarán desde una única sección denominada `Movimientos`.
 
-* Vitest.  
-* React Testing Library.
+Cada movimiento tendrá un tipo que permitirá identificar si representa un ingreso o un gasto.
 
-### **Consecuencias**
+**DEC-019 — Categorías**
 
-* Mayor confianza al modificar funcionalidades.  
-* Detección temprana de errores.  
-* Aprendizaje de testing durante el desarrollo, en lugar de dejarlo para el final.
+Las categorías permitirán clasificar los movimientos.
 
----
+Se diferenciarán las categorías de ingresos y gastos para evitar asociaciones incorrectas.
 
-## **ADR-007 — Evitar complejidad prematura**
+**DEC-020 — Importes monetarios**
 
-**Estado:** Aceptada
+Los importes se representarán utilizando `decimal`.
 
-### **Contexto**
+No se utilizarán tipos de punto flotante para almacenar valores monetarios.
 
-El proyecto puede evolucionar hacia una plataforma más amplia, pero el MVP tiene un alcance personal y reducido.
+**DEC-021 — Cálculo de saldos**
 
-### **Decisión**
+Los saldos se calcularán a partir del saldo inicial y los movimientos registrados.
 
-No incorporar tecnologías o patrones avanzados sin una necesidad concreta.
+Se evitará mantener información duplicada que pueda generar inconsistencias.
 
-Inicialmente se evitarán:
+## 7. Frontend
 
-* Microservicios.  
-* Redis.  
-* CQRS.  
-* MediatR.  
-* Event sourcing.  
-* Sistemas de mensajería.  
-* Abstracciones genéricas innecesarias.
+**DEC-022 — Tecnologías**
 
-### **Consecuencias**
+Se utilizarán:
 
-* Menor complejidad inicial.  
-* Mayor foco en las funcionalidades principales.  
-* Posibilidad de incorporar herramientas cuando aporten un beneficio real.
+- React.
+- TypeScript.
+- Vite.
+- Material UI.
+- TanStack Query.
+- React Hook Form.
+- Zod.
+- Recharts.
 
----
+**DEC-023 — Navegación**
 
-## **Cómo registrar nuevas decisiones**
+Se evaluarán dos alternativas para la navegación principal:
 
-Cada decisión importante deberá documentar:
+- Header.
+- Sidebar.
 
-1. Contexto y problema.  
-2. Alternativas consideradas.  
-3. Decisión tomada.  
-4. Consecuencias positivas y negativas.  
-5. Estado de la decisión.
+La decisión definitiva se tomará durante la implementación de la estructura visual.
 
-Cuando una decisión sea reemplazada, no deberá desaparecer su historial: se deberá registrar una nueva decisión que la sustituya.
+**DEC-024 — Formularios y diálogos**
 
+La creación y edición de movimientos se realizará inicialmente mediante diálogos desde la pantalla de movimientos.
+
+No se crearán pantallas independientes para estas operaciones durante el MVP.
+
+**DEC-025 — Comunicación con la API**
+
+TanStack Query se utilizará para gestionar las consultas, mutaciones y estados de comunicación con el backend.
+
+## 8. Testing
+
+**DEC-026 — Backend**
+
+Se utilizará xUnit para pruebas unitarias.
+
+También se implementarán pruebas de integración para endpoints, persistencia, autenticación y reglas de negocio.
+
+**DEC-027 — Frontend**
+
+Se utilizarán:
+
+- Vitest.
+- React Testing Library.
+
+Se priorizarán las pruebas de los componentes y flujos principales.
+
+## 9. Infraestructura y herramientas
+
+**DEC-028 — Docker**
+
+Docker Compose se utilizará para facilitar la ejecución del entorno local, comenzando por SQL Server.
+
+**DEC-029 — Control de versiones**
+
+Git y GitHub se utilizarán para el control de versiones.
+
+**DEC-030 — Automatización**
+
+GitHub Actions se incorporará para automatizar compilaciones y pruebas cuando el proyecto tenga sus primeros flujos funcionales.
+
+**DEC-031 — Configuración sensible**
+
+Las contraseñas, cadenas de conexión y demás credenciales no deberán almacenarse en el repositorio.
+
+Se utilizarán variables de entorno o mecanismos apropiados de configuración local.
+
+## 10. Alcance y funcionalidades futuras
+
+Las siguientes funcionalidades quedan fuera del MVP:
+
+- Administración de múltiples cuentas.
+- Transferencias entre cuentas.
+- Presupuestos.
+- Objetivos de ahorro.
+- Movimientos recurrentes.
+- Múltiples monedas.
+- Seguimiento de inversiones.
+- Proyecciones financieras.
+- Funcionalidades para pequeños negocios.
+
+Su incorporación dependerá de las necesidades que aparezcan durante el uso de la aplicación.
+
+## 11. Principios de diseño
+
+Las decisiones futuras deberán respetar los siguientes principios:
+
+- Priorizar soluciones simples y explícitas.
+- Evitar complejidad prematura.
+- No introducir patrones, librerías o abstracciones sin una necesidad concreta.
+- Mantener separadas las responsabilidades.
+- Evitar duplicación de lógica y datos.
+- Proteger la información de cada usuario.
+- Mantener identificadores y código en inglés.
+- Mantener la documentación en español.
+- Actualizar este documento cuando se modifiquen decisiones importantes.

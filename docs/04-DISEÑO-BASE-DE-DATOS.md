@@ -1,138 +1,161 @@
-# **MiFin — Database Design**
+# MiFin — Diseño de Base de Datos
 
-**Estado:** Borrador inicial  
-**Versión:** 1.0  
-**Última actualización:** 2026-12-22
+**Estado:** Propuesta inicial
+**Versión:** 1.0
+**Última actualización:** 2026-12-23
 
-## **1\. Objetivo**
+## 1. Introducción
 
-Definir el modelo de datos inicial para soportar las funcionalidades del MVP.
+Este documento define el diseño inicial de la base de datos de MiFin.
 
-El modelo deberá ser sencillo, consistente y extensible.
+El modelo está pensado para el MVP de finanzas personales y contempla usuarios, cuentas, categorías y movimientos financieros.
 
-## **2\. Entidades principales**
+La persistencia se realizará utilizando SQL Server y Entity Framework Core.
 
-### **2.1. Account**
+## 2. Tecnologías
 
-Representa una cuenta financiera del usuario.
+- Motor de base de datos: SQL Server 2022.
+- ORM: Entity Framework Core 10.
+- Base de datos: `MiFinDb`.
+- Contexto principal: `MiFinDbContext`.
+- Migraciones: Entity Framework Core Migrations.
 
-| Campo | Tipo conceptual | Descripción |
-| ----- | ----- | ----- |
-| Id | UniqueIdentifier | Identificador |
-| Name | String | Nombre de la cuenta |
-| AccountType | Enum | Tipo de cuenta |
-| InitialBalance | Decimal | Saldo inicial |
-| CurrencyCode | String | Código de moneda |
-| IsActive | Boolean | Estado |
-| CreatedAt | DateTime | Fecha de creación |
-| UpdatedAt | DateTime | Última modificación |
+## 3. Entidades principales
 
-### **2.2. Category**
+El modelo inicial estará compuesto por las siguientes entidades:
 
-Representa una categoría utilizada para clasificar transacciones.
+- `ApplicationUser`: usuario registrado y autenticado.
+- `Account`: cuenta o medio donde el usuario administra su dinero.
+- `Category`: categoría utilizada para clasificar movimientos.
+- `Transaction`: ingreso o gasto registrado.
 
-| Campo | Tipo conceptual | Descripción |
-| ----- | ----- | ----- |
-| Id | UniqueIdentifier | Identificador |
-| Name | String | Nombre |
-| Type | Enum | Income o Expense |
-| IsActive | Boolean | Estado |
-| CreatedAt | DateTime | Fecha de creación |
-| UpdatedAt | DateTime | Última modificación |
+## 4. Diseño de entidades
 
-### **2.3. Transaction**
+### 4.1. ApplicationUser
 
-Representa un ingreso o gasto registrado en una cuenta.
+Representa al usuario de la aplicación.
 
-| Campo | Tipo conceptual | Descripción |
-| ----- | ----- | ----- |
-| Id | UniqueIdentifier | Identificador |
-| AccountId | UniqueIdentifier | Cuenta asociada |
-| CategoryId | UniqueIdentifier? | Categoría opcional |
-| Type | Enum | Income o Expense |
-| Amount | Decimal | Importe |
-| Description | String | Descripción |
-| TransactionDate | DateTime | Fecha del movimiento |
-| CreatedAt | DateTime | Fecha de creación |
-| UpdatedAt | DateTime | Última modificación |
+Se implementará utilizando ASP.NET Core Identity, mediante una clase que extienda `IdentityUser`.
 
-## **3\. Relaciones**
+Datos principales:
 
-* Una cuenta puede tener muchas transacciones.  
-* Una categoría puede estar asociada a muchas transacciones.  
-* Una transacción pertenece a una única cuenta.  
-* Una transacción puede tener una categoría o no tenerla.
+- `Id`: identificador del usuario.
+- `Email`: correo electrónico.
+- `UserName`: identificador interno utilizado por Identity.
+- `CreatedAt`: fecha de registro.
 
-## **4\. Representación conceptual**
+La contraseña y sus mecanismos de seguridad serán administrados por Identity. No se almacenarán contraseñas en texto plano ni se creará una tabla de usuarios propia.
 
-```
-Account
-  |
-  | 1
-  |
-  | N
-Transaction
-  |
-  | N
-  |
-  | 1
-Category
-```
+### 4.2. Account
 
-La relación entre Transaction y Category será opcional.
+Representa una cuenta financiera perteneciente a un usuario.
 
-## **5\. Reglas de persistencia**
+Campos:
 
-* Los importes se almacenarán utilizando un tipo decimal, nunca float o double.  
-* La precisión y escala deberán definirse explícitamente en Entity Framework Core.  
-* Las claves primarias serán identificadores únicos.  
-* Las relaciones deberán configurarse mediante claves foráneas.  
-* Las cuentas y categorías podrán desactivarse sin perder su historial.  
-* Las migraciones deberán utilizarse para modificar el esquema.
+| Campo | Tipo | Descripción |
+|---|---|---|
+| Id | uniqueidentifier | Identificador |
+| UserId | nvarchar | Propietario |
+| Name | nvarchar(100) | Nombre |
+| Type | int | Tipo de cuenta |
+| InitialBalance | decimal(18,2) | Saldo inicial |
+| IsActive | bit | Estado |
+| CreatedAt | datetime2 | Fecha de creación |
+| UpdatedAt | datetime2 | Última modificación |
 
-## **6\. Cálculo de saldos**
+Tipos de cuenta:
 
-El saldo actual de una cuenta se calculará considerando:
+- `Cash`: efectivo.
+- `BankAccount`: cuenta bancaria.
+- `DigitalWallet`: billetera virtual.
 
-Saldo actual \= Saldo inicial \+ Ingresos \- Gastos.
+El saldo actual se calculará utilizando el saldo inicial y los movimientos asociados.
 
-Los movimientos deberán impactar únicamente en la cuenta a la que pertenecen.
+No se almacenará un saldo actual independiente en esta primera versión, para evitar inconsistencias entre el saldo y el historial de movimientos.
 
-El cálculo deberá centralizarse en la lógica de aplicación o dominio correspondiente, evitando mantener saldos duplicados sin una estrategia de consistencia definida.
+### 4.3. Category
 
-## **7\. Consideraciones monetarias**
+Representa una categoría perteneciente a un usuario.
 
-Los valores monetarios deberán almacenarse con precisión decimal.
+Campos:
 
-No se deberán realizar cálculos monetarios utilizando tipos de punto flotante binario.
+| Campo | Tipo | Descripción |
+|---|---|---|
+| Id | uniqueidentifier | Identificador |
+| UserId | nvarchar | Propietario |
+| Name | nvarchar(100) | Nombre |
+| Type | int | Tipo de categoría |
+| IsActive | bit | Estado |
+| CreatedAt | datetime2 | Fecha de creación |
+| UpdatedAt | datetime2 | Última modificación |
 
-El código de moneda deberá permitir identificar la moneda utilizada en cada cuenta.
+Tipos de categoría:
 
-La conversión entre monedas no forma parte del MVP.
+- `Income`: ingreso.
+- `Expense`: gasto.
 
-## **8\. Decisiones pendientes**
+Una categoría solamente podrá utilizarse en movimientos del mismo tipo.
 
-Antes de implementar el modelo definitivo deberán resolverse:
+Por ejemplo, una categoría de tipo `Expense` no podrá asociarse a un ingreso.
 
-* Lista de tipos de cuenta.  
-* Moneda inicial del sistema.  
-* Si se permitirán categorías personalizadas y categorías predeterminadas.  
-* Si las transferencias se modelarán como una entidad independiente.  
-* Si se permitirá modificar el saldo inicial luego de registrar movimientos.  
-* Estrategia de usuarios y propiedad de las cuentas.  
-* Política de eliminación lógica o física.
+### 4.4. Transaction
 
-## **9\. Evolución futura**
+Representa un movimiento financiero, ya sea un ingreso o un gasto.
 
-El modelo podrá ampliarse con nuevas entidades, por ejemplo:
+Campos:
 
-* User.  
-* Budget.  
-* SavingsGoal.  
-* Investment.  
-* Transfer.  
-* Currency.  
-* BusinessWorkspace.
+| Campo | Tipo | Descripción |
+|---|---|---|
+| Id | uniqueidentifier | Identificador |
+| UserId | nvarchar | Propietario |
+| AccountId | uniqueidentifier | Cuenta asociada |
+| CategoryId | uniqueidentifier, nullable | Categoría |
+| Type | int | Tipo de movimiento |
+| Amount | decimal(18,2) | Importe |
+| Description | nvarchar(250), nullable | Descripción |
+| TransactionDate | date | Fecha del movimiento |
+| CreatedAt | datetime2 | Fecha de creación |
+| UpdatedAt | datetime2 | Última modificación |
 
-Estas entidades no deberán agregarse hasta que exista un requisito concreto que las justifique.
+Tipos de movimiento:
 
+- `Income`: ingreso.
+- `Expense`: gasto.
+
+El importe siempre deberá ser mayor que cero. El tipo de movimiento determinará si el importe suma o resta al saldo de la cuenta.
+
+La categoría será opcional para permitir registrar movimientos sin clasificar.
+
+## 5. Relaciones
+
+Las relaciones principales serán:
+
+- Un usuario puede tener muchas cuentas.
+- Un usuario puede tener muchas categorías.
+- Un usuario puede tener muchos movimientos.
+- Una cuenta puede tener muchos movimientos.
+- Una categoría puede estar asociada a muchos movimientos.
+- Un movimiento pertenece a una sola cuenta.
+- Un movimiento puede tener una categoría o ninguna.
+
+Todas las entidades financieras deberán conservar la referencia al usuario propietario.
+
+Las relaciones deberán garantizar que un movimiento no pueda asociarse a una cuenta o categoría perteneciente a otro usuario.
+
+## 6. Reglas de negocio y persistencia
+
+### 6.1. Propiedad de los datos
+
+Cada cuenta, categoría y movimiento deberá pertenecer a un usuario.
+
+La API deberá obtener el identificador del usuario autenticado y utilizarlo para filtrar y validar las operaciones.
+
+No será suficiente con recibir un identificador desde el frontend.
+
+Alcance de movimientos entre cuentas
+
+El MVP permitirá registrar ingresos y gastos asociados a cuentas personales.
+
+No se contemplarán transferencias entre cuentas en esta etapa. Esta funcionalidad podrá incorporarse posteriormente sin modificar el concepto principal de movimientos financieros.
+
+### 6.2. Importes

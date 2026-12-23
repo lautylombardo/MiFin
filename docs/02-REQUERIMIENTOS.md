@@ -1,0 +1,122 @@
+# Requisitos del proyecto — mifin
+
+## 1. Objetivo
+
+mifin es una aplicación web para administrar finanzas personales. Su objetivo inicial es permitir que una persona registre sus ingresos y gastos, organice su dinero mediante cuentas y categorías, y consulte sus movimientos.
+
+El desarrollo se realizará de forma incremental, priorizando una primera versión funcional antes de incorporar funcionalidades avanzadas.
+
+## 2. Alcance del MVP
+
+La primera versión incluirá:
+
+- Registro e inicio de sesión mediante email y contraseña.
+- Perfil básico del usuario.
+- Navegación entre las secciones principales.
+- Administración de cuentas personales.
+- Administración de categorías de ingresos y gastos.
+- Registro, consulta, edición y eliminación de movimientos.
+- Visualización de ingresos y gastos en una misma sección.
+- Moneda inicial: pesos argentinos (ARS).
+- Dashboard con un resumen financiero básico.
+
+No se implementarán inicialmente transferencias entre cuentas, múltiples monedas, autenticación de dos factores ni funcionalidades financieras avanzadas.
+
+## 3. Requisitos funcionales
+
+### 3.1. Usuarios y autenticación
+
+- **FR-001:** El sistema debe permitir registrar usuarios mediante email y contraseña.
+- **FR-002:** El sistema debe permitir iniciar sesión mediante email y contraseña.
+- **FR-003:** El sistema debe permitir cerrar sesión.
+- **FR-004:** El sistema debe permitir consultar los datos básicos del usuario autenticado.
+- **FR-005:** Cada usuario debe acceder únicamente a sus propios datos.
+- **FR-006:** El sistema debe proteger las operaciones que requieran autenticación.
+
+La autenticación se implementará utilizando ASP.NET Core Identity. La verificación en dos pasos y otros mecanismos adicionales quedan fuera del MVP.
+
+### 3.2. Cuentas
+
+- **FR-007:** El usuario debe poder crear cuentas para organizar su dinero.
+- **FR-008:** Cada cuenta debe tener un nombre y un tipo.
+- **FR-009:** El sistema debe contemplar inicialmente efectivo, cuentas bancarias y billeteras virtuales.
+- **FR-010:** Cada cuenta debe permitir definir un saldo inicial.
+- **FR-011:** El usuario debe poder consultar sus cuentas y sus saldos.
+
+### 3.3. Categorías
+
+- **FR-012:** El usuario debe poder organizar sus movimientos mediante categorías.
+- **FR-013:** Las categorías deben distinguir entre ingresos y gastos.
+- **FR-014:** El sistema podrá proporcionar categorías predeterminadas para facilitar el uso inicial.
+
+### 3.4. Movimientos
+
+- **FR-015:** El usuario debe poder registrar ingresos y gastos.
+- **FR-016:** Cada movimiento debe estar asociado a una cuenta.
+- **FR-017:** Cada movimiento debe permitir indicar una categoría.
+- **FR-018:** Cada movimiento debe registrar importe, fecha y hora, tipo y descripción opcional.
+- **FR-019:** El usuario debe poder consultar sus movimientos en una única sección.
+- **FR-020:** El usuario debe poder ordenar y filtrar los movimientos.
+- **FR-021:** El usuario debe poder consultar el detalle de un movimiento.
+- **FR-022:** El usuario debe poder editar y eliminar sus movimientos.
+
+### 3.5. Dashboard
+
+- **FR-023:** El sistema debe mostrar un resumen de ingresos y gastos.
+- **FR-024:** El sistema debe mostrar el balance del período seleccionado.
+- **FR-025:** El sistema debe permitir visualizar la distribución de gastos por categoría.
+
+## 4. Requisitos no funcionales
+
+- **NFR-001:** El backend debe utilizar Clean Architecture para separar responsabilidades.
+- **NFR-002:** El sistema debe utilizar SQL Server como base de datos.
+- **NFR-003:** El acceso a datos debe realizarse mediante Entity Framework Core.
+- **NFR-004:** Las contraseñas deben gestionarse mediante mecanismos seguros de ASP.NET Core Identity.
+- **NFR-005:** Los endpoints privados deben validar la identidad del usuario autenticado.
+- **NFR-006:** Los datos de un usuario no deben ser accesibles por otros usuarios.
+- **NFR-007:** Las entradas deben validarse tanto en el frontend como en el backend.
+- **NFR-008:** La API debe devolver respuestas y errores consistentes.
+- **NFR-009:** El proyecto debe incorporar tests unitarios y de integración.
+- **NFR-010:** La interfaz debe ser usable en resoluciones de escritorio y dispositivos móviles.
+- **NFR-011:** El código y los identificadores técnicos deben escribirse en inglés. La documentación del proyecto se mantendrá en español.
+
+## 5. Reglas de negocio
+
+- **BR-001:** Los importes de los movimientos deben ser positivos.
+- **BR-002:** Un movimiento debe ser de tipo ingreso o gasto.
+- **BR-003:** Todo movimiento debe pertenecer a una cuenta.
+- **BR-004:** Una categoría, cuando se indique, debe ser compatible con el tipo de movimiento.
+- **BR-005:** Los movimientos deben pertenecer al usuario autenticado.
+- **BR-006:** El saldo de una cuenta se calcula a partir de su saldo inicial y sus movimientos.
+- **BR-007:** Los ingresos incrementan el saldo de una cuenta.
+- **BR-008:** Los gastos reducen el saldo de una cuenta.
+- **BR-009:** Los importes del MVP se expresan en ARS.
+- **BR-010:** Un usuario no puede consultar, modificar ni eliminar recursos pertenecientes a otro usuario.
+
+## 6. Fuera del alcance inicial
+
+Las siguientes funcionalidades podrán evaluarse en futuras versiones:
+
+- Autenticación de dos factores.
+- Recuperación de contraseña por email.
+- Inicio de sesión con proveedores externos.
+- Múltiples monedas y conversión de divisas.
+- Transferencias entre cuentas.
+- Presupuestos y límites de gastos.
+- Operaciones recurrentes.
+- Importación automática de movimientos bancarios.
+- Exportación de reportes.
+- Notificaciones.
+- Gestión financiera de pequeños negocios.
+
+## 7. Criterios generales de aceptación
+
+Una funcionalidad se considerará lista cuando:
+
+1. Cumpla el requisito funcional correspondiente.
+2. Respete las reglas de negocio.
+3. Tenga validaciones en el backend.
+4. Respete la separación de responsabilidades de la arquitectura.
+5. Incluya tests cuando corresponda.
+6. Esté integrada con el frontend si forma parte de una funcionalidad visible.
+7. Tenga su documentación actualizada.

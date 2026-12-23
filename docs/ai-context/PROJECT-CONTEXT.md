@@ -1,154 +1,177 @@
-# **MiFin — Project Context**
+# MiFin — Project Context
 
-**Version:** 1.0  
-**Last updated:** 2026-12-22
+**Version:** 1.1
+**Last updated:** 2026-12-23
 
-## **Project Summary**
+## Project Summary
 
-MiFin is a web application initially designed to manage personal finances.
+MiFin is a personal finance web application focused initially on expense tracking and basic financial management.
 
-The goal is to build a practical tool to track income, expenses, financial accounts, categories, balances, and monthly reports.
+The initial goal is to build a small, practical application for personal use.
 
-The application must be useful from its first version while allowing gradual expansion.
+The project prioritizes simplicity, maintainability, and incremental development.
 
-## **Current Scope**
+Future expansion is possible, but the MVP must not include unnecessary complexity.
 
-The MVP includes:
+## Current MVP Scope
 
-* Accounts management.  
-* Income and expense transactions.  
-* Categories.  
-* Transaction history.  
-* Search and filters.  
-* Financial dashboard.  
-* Basic monthly reports.
+The initial version includes:
 
-Do not implement future features unless explicitly requested.
+- User registration and login.
+- Email and password authentication.
+- One initial personal account.
+- Income and expense transactions.
+- Expense and income categories.
+- Transaction history.
+- Search and filters.
+- Basic financial dashboard.
+- Monthly summaries.
 
-## **Long-Term Vision**
+Initial currency: ARS.
 
-The project may eventually support:
+The main priority is expense tracking.
 
-* Budgets.  
-* Savings goals.  
-* Investments.  
-* Multiple currencies.  
-* Financial projections.  
-* Multiple users.  
-* Small business financial management.  
-* Customers and suppliers.  
-* Payables and receivables.
+## Out of Scope
 
-These features are not part of the initial MVP.
+Do not implement these features during the MVP unless explicitly requested:
 
-## **Technology Stack**
+- Multiple accounts.
+- Transfers between accounts.
+- Multiple currencies.
+- Budgets.
+- Savings goals.
+- Recurring transactions.
+- Investment tracking.
+- Financial projections.
+- Small business management.
 
-### **Backend**
+## Technology Stack
 
-* C\#  
-* .NET 10  
-* ASP.NET Core Web API  
-* Entity Framework Core  
-* SQL Server  
-* Clean Architecture
+### Backend
 
-### **Frontend**
+- C#
+- .NET 10
+- ASP.NET Core Web API
+- ASP.NET Core Identity
+- Entity Framework Core 10
+- SQL Server 2022
+- Clean Architecture
 
-* React  
-* TypeScript  
-* Vite  
-* Material UI  
-* TanStack Query  
-* React Hook Form  
-* Zod  
-* Recharts
+### Frontend
 
-### **Testing and Infrastructure**
+- React
+- TypeScript
+- Vite
+- Material UI
+- TanStack Query
+- React Hook Form
+- Zod
+- Recharts
 
-* xUnit  
-* Vitest  
-* React Testing Library  
-* Docker  
-* Docker Compose  
-* GitHub Actions  
-* OpenAPI
+### Testing and Infrastructure
 
-## **Architecture**
+- xUnit
+- Vitest
+- React Testing Library
+- Docker
+- Docker Compose
+- GitHub Actions
+- OpenAPI
 
-The backend uses four projects:
+## Backend Structure
 
-* Api  
-* Application  
-* Domain  
-* Infrastructure
+The solution is located in `backend/`.
 
-The application starts as a modular monolith.
+Projects:
+
+- `MiFin.Api`
+- `MiFin.Application`
+- `MiFin.Domain`
+- `MiFin.Infrastructure`
+
+Tests:
+
+- `MiFin.UnitTests`
+- `MiFin.IntegrationTests`
+
+The backend follows Clean Architecture and starts as a modular monolith.
+
+## Frontend Structure
+
+The frontend is located in `frontend/`.
+
+The application uses React and TypeScript with Vite.
 
 The frontend communicates with the backend through a REST API.
 
-SQL Server is the initial persistence layer.
+## Database
 
-## **Main Domain Entities**
+- SQL Server 2022.
+- Database name: `MiFinDb`.
+- Entity Framework Core 10.
+- Migrations managed through EF Core.
 
-* Account  
-* Category  
-* Transaction
+Initial domain entities:
 
-An Account has many Transactions.
+- `ApplicationUser`
+- `Account`
+- `Category`
+- `Transaction`
 
-A Category may be associated with many Transactions.
+Financial data must be associated with its owning user.
 
-A Transaction belongs to one Account and may have one Category.
+Monetary values must use decimal precision.
 
-Transactions represent either income or expenses.
+The initial system uses one personal account and ARS.
 
-Monetary amounts must use decimal precision.
+## Development Principles
 
-## **Development Principles**
+- Work incrementally.
+- Implement features vertically across backend and frontend.
+- Explain important technical decisions.
+- Keep business logic out of API endpoints.
+- Keep Domain independent from Infrastructure.
+- Prefer simple solutions.
+- Avoid unnecessary abstractions and dependencies.
+- Write tests for important behavior.
+- Use English for code identifiers.
+- Keep documentation in Spanish, except AI guidance and project context.
+- Do not implement hypothetical future requirements.
 
-* Follow Clean Architecture.  
-* Keep business logic out of API controllers.  
-* Keep Domain independent from infrastructure.  
-* Prefer simple solutions.  
-* Avoid unnecessary abstractions.  
-* Write tests for important behavior.  
-* Use English for code identifiers.  
-* Keep documentation updated.  
-* Do not implement hypothetical future requirements.
+## Current Development Priorities
 
-## **Important Technical Decisions**
+Follow the roadmap in `docs/05-ROADMAP.md`.
 
-* Clean Architecture for backend organization.  
-* SQL Server as the initial database.  
-* React and TypeScript for frontend.  
-* Modular monolith instead of microservices.  
-* Docker for local development.  
-* Automated testing from the beginning.  
-* Avoid premature complexity such as CQRS, MediatR, Redis, and microservices.
+The next functional milestone is:
 
-## **Documentation**
+1. Implement ASP.NET Core Identity.
+2. Configure registration and login.
+3. Protect authenticated endpoints.
+4. Create the basic user profile.
+5. Integrate authentication with the React frontend.
 
-Before making significant changes, review:
+After authentication, continue with the visual layout and initial account and category management.
 
-* `docs/01-PROJECT-OVERVIEW.md`  
-* `docs/02-REQUIREMENTS.md`  
-* `docs/03-ARCHITECTURE.md`  
-* `docs/04-DATABASE-DESIGN.md`  
-* `docs/05-ROADMAP.md`  
-* `docs/06-DECISIONS.md`  
-* `AGENTS.md`
+## Documentation
 
-## **Collaboration Expectations**
+Before significant changes, review:
 
-Work incrementally.
+- `AGENTS.md`
+- `docs/01-PROYECTO.md`
+- `docs/02-REQUERIMIENTOS.md`
+- `docs/03-ARQUITECTURA.md`
+- `docs/04-DISEÑO-BASE-DE-DATOS.md`
+- `docs/05-ROADMAP.md`
+- `docs/06-DECISIONES-TECNICAS.md`
 
-Explain important decisions and trade-offs.
+## Collaboration Expectations
 
-Do not silently introduce new technologies.
+Help build the project through small, verifiable steps.
 
-Ask for clarification when a requirement is ambiguous and the ambiguity affects implementation.
+Explain technologies and implementation decisions instead of silently generating large amounts of code.
+
+Do not introduce new dependencies or architectural patterns without explaining their purpose.
 
 Do not claim that tests passed unless they were executed.
 
-The goal is to help build the project while also helping the developer understand the technologies and implementation decisions.
-
+The goal is to build a useful personal finance application while helping the developer understand the implementation.
