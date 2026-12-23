@@ -1,33 +1,16 @@
-@MiFin.Api_HostAddress = http://localhost:5205
+@MiFin.Api_HostAddress = https://localhost:7183
+
+# Use the https profile: the cookies require HTTPS.
+# Requests that are not read-only need a CSRF token and its cookie.
+# Swagger UI sends both automatically: https://localhost:7183/swagger
 
 GET {{MiFin.Api_HostAddress}}/openapi/v1.json
 Accept: application/json
 
 ###
 
-# Use the https profile: the session cookie requires HTTPS.
-POST https://localhost:7183/api/auth/register
-Content-Type: application/json
-
-{
-  "email": "test@example.com",
-  "password": "Example-Passw0rd"
-}
+GET {{MiFin.Api_HostAddress}}/api/auth/csrf-token
 
 ###
 
-POST https://localhost:7183/api/auth/login
-Content-Type: application/json
-
-{
-  "email": "test@example.com",
-  "password": "Example-Passw0rd"
-}
-
-###
-
-GET https://localhost:7183/api/auth/me
-
-###
-
-POST https://localhost:7183/api/auth/logout
+GET {{MiFin.Api_HostAddress}}/api/auth/me

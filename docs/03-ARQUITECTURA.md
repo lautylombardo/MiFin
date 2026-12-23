@@ -1,7 +1,7 @@
 # Arquitectura del proyecto — mifin
 
 **Estado:** En desarrollo
-**Versión:** 1.2
+**Versión:** 1.3
 **Última actualización:** 2026-12-23
 
 ## 1. Visión general
@@ -179,7 +179,7 @@ Las sesiones se administrarán mediante las cookies de ASP.NET Core Identity. La
 
 La cookie será `HttpOnly`, `Secure` y `SameSite=Lax`. Ante solicitudes sin autenticación o sin permisos, la API responderá con los códigos 401 y 403 en lugar de redirigir.
 
-La integración con React requerirá definir CORS con credenciales y protección CSRF.
+El frontend y la API comparten el mismo origen, por lo que no se habilita CORS. Las solicitudes que no son de lectura requieren un token CSRF en el encabezado `X-CSRF-TOKEN` (DEC-032 y DEC-040).
 
 No se implementará inicialmente un servidor JWT propio ni lógica manual de emisión y validación de JWT.
 
@@ -291,6 +291,8 @@ El backend se implementará y probará antes de conectar cada funcionalidad con 
 ## 11. Infraestructura y ejecución local
 
 SQL Server se ejecutará mediante Docker Compose.
+
+En desarrollo, el navegador accede a la aplicación en `http://localhost:5173` y Vite redirige `/api` hacia la API en `https://localhost:7183`. En producción, el frontend y la API se servirán desde el mismo dominio.
 
 Las configuraciones sensibles, como contraseñas y credenciales, deben almacenarse fuera del repositorio mediante variables de entorno o mecanismos de configuración apropiados.
 

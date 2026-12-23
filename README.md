@@ -98,7 +98,7 @@ dotnet run --project backend/src/MiFin.Api --launch-profile https
 
 La API queda disponible en `https://localhost:7183`. El perfil `https` es necesario porque la cookie de sesión solo se envía por HTTPS.
 
-- Documentación interactiva para probar los endpoints: `https://localhost:7183/swagger`
+- Documentación interactiva para probar los endpoints: `https://localhost:7183/swagger`. Envía el token CSRF automáticamente.
 - Comprobación de la conexión con la base de datos: `https://localhost:7183/health/database`
 
 ### 3. Frontend
@@ -107,6 +107,8 @@ La API queda disponible en `https://localhost:7183`. El perfil `https` es necesa
 npm ci --prefix frontend
 npm run dev --prefix frontend
 ```
+
+La aplicación queda disponible en `http://localhost:5173`. Vite redirige `/api` hacia la API, que debe estar en ejecución.
 
 ## Pruebas
 

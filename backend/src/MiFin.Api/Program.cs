@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MiFin.Api.Endpoints;
+using MiFin.Api.Security;
 using MiFin.Application.Authentication;
 using MiFin.Infrastructure.Identity;
 using MiFin.Infrastructure.Persistence;
@@ -50,6 +51,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddAuthorization();
 
+builder.Services.AddCsrfProtection();
+
 builder.Services.AddScoped<IAuthService, AuthService>();
 
 builder.Services.AddValidation();
@@ -62,13 +65,17 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.UseSwaggerUI(options =>
-        options.SwaggerEndpoint("/openapi/v1.json", "MiFin API v1"));
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "MiFin API v1");
+        options.UseRequestInterceptor(CsrfProtection.SwaggerRequestInterceptor);
+    });
 }
 
 app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseCsrfProtection();
 
 app.MapAuthEndpoints();
 

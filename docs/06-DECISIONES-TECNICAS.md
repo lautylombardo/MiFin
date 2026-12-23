@@ -1,7 +1,7 @@
 # MiFin — Decisiones Técnicas
 
 **Estado:** En desarrollo
-**Versión:** 1.3
+**Versión:** 1.4
 **Última actualización:** 2026-12-23
 
 ## 1. Objetivo
@@ -120,7 +120,12 @@ Las sesiones se administrarán mediante las cookies de ASP.NET Core Identity.
 
 El único cliente previsto es la aplicación web en React, por lo que no se implementará JWT propio en el alcance inicial. El navegador enviará la cookie automáticamente y no será necesario emitir, renovar ni almacenar tokens manualmente.
 
-La integración con React requerirá configurar CORS con credenciales y protección CSRF.
+El frontend y la API compartirán el mismo origen, porque forman parte de una única aplicación:
+
+- En desarrollo, Vite redirigirá las solicitudes a `/api` hacia la API mediante su proxy.
+- En producción, ambos se servirán desde el mismo dominio.
+
+Por lo tanto, no se habilitará CORS. Esta decisión reemplaza la previsión inicial de utilizar CORS con credenciales.
 
 **DEC-033 — Registro transaccional**
 
@@ -145,6 +150,16 @@ Se utilizará una cookie de sesión del navegador, no persistente y sin opción 
 El cierre de sesión no requerirá autorización y responderá 204 también cuando no exista una sesión, por lo que podrá repetirse sin error.
 
 El cierre es local: elimina la cookie del navegador, pero no revoca copias obtenidas previamente, que seguirán siendo válidas hasta que venza su ticket. Se acepta esta limitación durante el MVP. Revocarlas exigiría cerrar todas las sesiones del usuario o almacenar las sesiones en el servidor.
+
+**DEC-040 — Protección CSRF**
+
+El navegador envía la cookie de sesión automáticamente, por lo que compartir el origen no alcanza para descartar solicitudes falsificadas. Se utilizará el mecanismo antiforgery de ASP.NET Core:
+
+- `GET /api/auth/csrf-token` devolverá un token y establecerá una cookie antiforgery `HttpOnly`.
+- Toda solicitud que no sea de lectura deberá enviar el token en el encabezado `X-CSRF-TOKEN`, incluidos el registro, el inicio y el cierre de sesión. Si falta o no es válido, la API responderá 400.
+- La validación se aplicará de forma global, para que los endpoints nuevos queden protegidos sin configuración adicional.
+
+El token está vinculado al usuario. El cliente deberá obtener uno nuevo cuando cambie la sesión: después de registrarse, iniciar sesión, cerrarla o si vence.
 
 ## 6. Base de datos y modelo financiero
 

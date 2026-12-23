@@ -1,7 +1,7 @@
 # MiFin — Development Roadmap
 
 **Estado:** En desarrollo
-**Versión:** 1.4
+**Versión:** 1.5
 **Última actualización:** 2026-12-23
 
 ## Objetivo
@@ -58,17 +58,21 @@ Tareas:
 
 ## Fase 3 — Estructura visual y navegación
 
+**Estado:** En curso
+
 **Objetivo:** construir la estructura principal de la aplicación.
 
 Tareas:
 
-- Crear layout principal.
-- Evaluar navegación mediante header y sidebar.
-- Implementar la opción de navegación seleccionada.
-- Crear estructura de páginas.
-- Implementar componentes visuales reutilizables.
-- Configurar tema y estilos con Material UI.
-- Integrar el frontend con la autenticación, incluidos CORS con credenciales y protección CSRF.
+- [x] Conectar el frontend y la API en el mismo origen mediante el proxy de Vite.
+- [x] Implementar la protección CSRF en la API.
+- [ ] Configurar tema y estilos con Material UI.
+- [ ] Crear estructura de páginas.
+- [ ] Integrar el frontend con la autenticación, incluido el envío del token CSRF.
+- [ ] Crear layout principal.
+- [ ] Evaluar navegación mediante header y sidebar.
+- [ ] Implementar la opción de navegación seleccionada.
+- [ ] Implementar componentes visuales reutilizables.
 
 **Resultado esperado:** aplicación navegable con una estructura visual consistente.
 

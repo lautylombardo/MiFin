@@ -1,6 +1,6 @@
 # MiFin — Project Context
 
-**Version:** 1.4
+**Version:** 1.5
 **Last updated:** 2026-12-23
 
 ## Project Summary
@@ -149,7 +149,7 @@ The approved schema is defined in `docs/04-DISEÑO-BASE-DE-DATOS.md`.
 
 ## Current State
 
-Phases 1 (project setup) and 2 (authentication, user, and personal account) are complete. Phase 3 (visual structure and navigation) has not started.
+Phases 1 (project setup) and 2 (authentication, user, and personal account) are complete. Phase 3 (visual structure and navigation) is in progress.
 
 Done:
 
@@ -159,14 +159,16 @@ Done:
 - Login. `POST /api/auth/login` locks the user for 5 minutes after 5 failed attempts, and returns the same 401 for every rejected login (DEC-038).
 - Current user. `GET /api/auth/me` requires a session and returns the id and email from the session claims.
 - Logout. `POST /api/auth/logout` deletes the session cookie and always returns 204 (DEC-039).
-- Integration tests for all the authentication endpoints, registration rollback, the one-account-per-user constraint, and the `AddAccounts` migration.
+- CSRF protection. Every request that is not read-only needs the `X-CSRF-TOKEN` header, with a token from `GET /api/auth/csrf-token` (DEC-040).
+- Same origin for the frontend and the API, through the Vite proxy in development. CORS is not enabled (DEC-032).
+- Integration tests for all the authentication endpoints, CSRF protection, registration rollback, the one-account-per-user constraint, and the `AddAccounts` migration.
 - Swagger UI at `/swagger`, in development only.
 
 Not started:
 
 - Endpoints to view the account and edit its initial balance (Phase 4).
 - `Category` and `Transaction` entities.
-- Frontend. It is still the Vite template, with the dependencies installed.
+- Frontend screens. The project is still the Vite template, with the dependencies installed and the API proxy configured.
 - Unit tests. The project only contains the template test.
 
 Known limitations:
@@ -179,9 +181,10 @@ Known limitations:
 
 Phase 3, visual structure and navigation:
 
-1. Create the main layout with Material UI, and evaluate header and sidebar navigation.
-2. Define CORS with credentials and CSRF protection. **Both are pending** and are required before React uses the session cookie.
+1. Replace the Vite template with the application base: Material UI theme, TanStack Query, and routes.
+2. Create an API client that sends the CSRF token. The token is bound to the user, so it must be requested again after registering, logging in, logging out, or when the session expires.
 3. Integrate registration, login, logout, and the current user with React.
+4. Create the main layout, and evaluate header and sidebar navigation.
 
 Follow the full roadmap in `docs/05-ROADMAP.md`.
 

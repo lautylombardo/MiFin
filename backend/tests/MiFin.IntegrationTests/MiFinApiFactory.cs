@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Mvc.Testing.Handlers;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -16,7 +17,12 @@ public class MiFinApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private readonly string _connectionString = BuildTestConnectionString();
 
+    /// <summary>Client that keeps cookies and sends the CSRF token, like the frontend.</summary>
     public HttpClient CreateHttpsClient() =>
+        CreateDefaultClient(new Uri("https://localhost"), new CsrfTokenHandler(), new CookieContainerHandler());
+
+    /// <summary>Client that keeps cookies but does not send the CSRF token.</summary>
+    public HttpClient CreateHttpsClientWithoutCsrfToken() =>
         CreateClient(new WebApplicationFactoryClientOptions
         {
             BaseAddress = new Uri("https://localhost")

@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Http.HttpResults;
 using MiFin.Application.Authentication;
 
@@ -9,6 +10,8 @@ public static class AuthEndpoints
     public static IEndpointRouteBuilder MapAuthEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/auth").WithTags("Auth");
+
+        group.MapGet("/csrf-token", GetCsrfToken);
 
         group.MapPost("/register", RegisterAsync)
             .ProducesProblem(StatusCodes.Status409Conflict);
@@ -25,6 +28,10 @@ public static class AuthEndpoints
 
         return app;
     }
+
+    // Also stores the matching antiforgery cookie in the response.
+    private static Ok<CsrfTokenResponse> GetCsrfToken(HttpContext context, IAntiforgery antiforgery) =>
+        TypedResults.Ok(new CsrfTokenResponse(antiforgery.GetAndStoreTokens(context).RequestToken!));
 
     private static async Task<Results<Created<UserResponse>, ValidationProblem, ProblemHttpResult>> RegisterAsync(
         RegisterRequest request,

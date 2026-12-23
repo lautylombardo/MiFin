@@ -188,6 +188,8 @@ Key rules:
 - Validate incoming data on the backend.
 - Do not assume that client-side validation replaces backend validation.
 - Protect endpoints that require authentication.
+- Keep the frontend and the API on the same origin. Do not enable CORS.
+- Keep CSRF validation enabled for every request that is not read-only.
 - Ensure users can only access their own financial data.
 - Take the owner from the authenticated user, never from the request.
 

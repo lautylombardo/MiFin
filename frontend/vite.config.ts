@@ -4,4 +4,14 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  server: {
+    // Same origin for the frontend and the API, so CORS is not needed (DEC-032).
+    proxy: {
+      '/api': {
+        target: 'https://localhost:7183',
+        // The ASP.NET Core development certificate is self-signed.
+        secure: false,
+      },
+    },
+  },
 })
