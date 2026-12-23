@@ -1,7 +1,7 @@
 # MiFin — Visión General
 
 **Estado:** En desarrollo
-**Versión:** 1.2
+**Versión:** 1.3
 **Última actualización:** 2026-12-23
 
 ## 1. Descripción del proyecto
@@ -83,6 +83,7 @@ El objetivo del MVP no es reemplazar un sistema contable ni ofrecer asesoramient
 - TypeScript
 - Vite
 - Material UI
+- React Router
 - TanStack Query
 - React Hook Form
 - Zod

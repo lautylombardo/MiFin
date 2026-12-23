@@ -1,7 +1,7 @@
 # MiFin — Decisiones Técnicas
 
 **Estado:** En desarrollo
-**Versión:** 1.4
+**Versión:** 1.5
 **Última actualización:** 2026-12-23
 
 ## 1. Objetivo
@@ -156,10 +156,10 @@ El cierre es local: elimina la cookie del navegador, pero no revoca copias obten
 El navegador envía la cookie de sesión automáticamente, por lo que compartir el origen no alcanza para descartar solicitudes falsificadas. Se utilizará el mecanismo antiforgery de ASP.NET Core:
 
 - `GET /api/auth/csrf-token` devolverá un token y establecerá una cookie antiforgery `HttpOnly`.
-- Toda solicitud que no sea de lectura deberá enviar el token en el encabezado `X-CSRF-TOKEN`, incluidos el registro, el inicio y el cierre de sesión. Si falta o no es válido, la API responderá 400.
+- Toda solicitud que no sea de lectura deberá enviar el token en el encabezado `X-CSRF-TOKEN`, incluidos el registro, el inicio y el cierre de sesión. Si falta o no es válido, la API responderá 400 con el código `invalid_csrf_token`.
 - La validación se aplicará de forma global, para que los endpoints nuevos queden protegidos sin configuración adicional.
 
-El token está vinculado al usuario. El cliente deberá obtener uno nuevo cuando cambie la sesión: después de registrarse, iniciar sesión, cerrarla o si vence.
+El token está vinculado al usuario. El cliente de API del frontend centralizará su manejo: obtendrá el token antes de la primera escritura y lo renovará después del registro, el inicio y el cierre de sesión. Si la API lo rechaza, por ejemplo porque venció la sesión, obtendrá otro y repetirá la solicitud una sola vez. Repetirla es seguro porque la API la rechaza antes de procesarla.
 
 ## 6. Base de datos y modelo financiero
 
@@ -249,6 +249,7 @@ Se utilizarán:
 - TypeScript.
 - Vite.
 - Material UI.
+- React Router, para la navegación entre páginas.
 - TanStack Query.
 - React Hook Form.
 - Zod.

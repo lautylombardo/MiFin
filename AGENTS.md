@@ -99,6 +99,7 @@ Do not introduce CQRS, MediatR, Redis, event sourcing, or messaging infrastructu
 - Use React and TypeScript.
 - Use Vite as the build tool.
 - Use Material UI for UI components.
+- Use React Router for navigation.
 - Use TanStack Query for server state.
 - Use React Hook Form for forms.
 - Use Zod for schema validation.
@@ -109,6 +110,8 @@ Keep components focused and reusable.
 Avoid placing API calls and business logic directly inside large UI components.
 
 Keep API communication separate from presentation components.
+
+Send every API request through `apiClient`, which handles the CSRF token. Do not call `fetch` elsewhere.
 
 ## Naming Conventions
 

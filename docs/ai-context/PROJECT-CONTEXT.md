@@ -1,6 +1,6 @@
 # MiFin — Project Context
 
-**Version:** 1.5
+**Version:** 1.6
 **Last updated:** 2026-12-23
 
 ## Project Summary
@@ -66,6 +66,7 @@ Do not implement these features during the MVP unless explicitly requested:
 - TypeScript
 - Vite
 - Material UI
+- React Router
 - TanStack Query
 - React Hook Form
 - Zod
@@ -163,12 +164,13 @@ Done:
 - Same origin for the frontend and the API, through the Vite proxy in development. CORS is not enabled (DEC-032).
 - Integration tests for all the authentication endpoints, CSRF protection, registration rollback, the one-account-per-user constraint, and the `AddAccounts` migration.
 - Swagger UI at `/swagger`, in development only.
+- Frontend base: Material UI theme, TanStack Query, React Router, and a central API client that sends and renews the CSRF token, with Vitest tests.
 
 Not started:
 
 - Endpoints to view the account and edit its initial balance (Phase 4).
 - `Category` and `Transaction` entities.
-- Frontend screens. The project is still the Vite template, with the dependencies installed and the API proxy configured.
+- Registration, login, and application screens. `HomePage` is temporary and only shows whether the API responds.
 - Unit tests. The project only contains the template test.
 
 Known limitations:
@@ -181,10 +183,8 @@ Known limitations:
 
 Phase 3, visual structure and navigation:
 
-1. Replace the Vite template with the application base: Material UI theme, TanStack Query, and routes.
-2. Create an API client that sends the CSRF token. The token is bound to the user, so it must be requested again after registering, logging in, logging out, or when the session expires.
-3. Integrate registration, login, logout, and the current user with React.
-4. Create the main layout, and evaluate header and sidebar navigation.
+1. Create the registration and login screens, and protect the private routes with the current user.
+2. Create the main layout, and evaluate header and sidebar navigation.
 
 Follow the full roadmap in `docs/05-ROADMAP.md`.
 

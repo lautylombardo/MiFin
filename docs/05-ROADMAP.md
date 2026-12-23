@@ -1,7 +1,7 @@
 # MiFin — Development Roadmap
 
 **Estado:** En desarrollo
-**Versión:** 1.5
+**Versión:** 1.6
 **Última actualización:** 2026-12-23
 
 ## Objetivo
@@ -66,9 +66,11 @@ Tareas:
 
 - [x] Conectar el frontend y la API en el mismo origen mediante el proxy de Vite.
 - [x] Implementar la protección CSRF en la API.
-- [ ] Configurar tema y estilos con Material UI.
+- [x] Configurar tema y estilos con Material UI.
+- [x] Configurar TanStack Query y las rutas con React Router.
+- [x] Crear el cliente de API, con envío y renovación del token CSRF.
 - [ ] Crear estructura de páginas.
-- [ ] Integrar el frontend con la autenticación, incluido el envío del token CSRF.
+- [ ] Crear las pantallas de registro e inicio de sesión, y proteger las rutas privadas.
 - [ ] Crear layout principal.
 - [ ] Evaluar navegación mediante header y sidebar.
 - [ ] Implementar la opción de navegación seleccionada.

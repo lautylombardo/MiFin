@@ -1,7 +1,7 @@
 # Arquitectura del proyecto — mifin
 
 **Estado:** En desarrollo
-**Versión:** 1.3
+**Versión:** 1.4
 **Última actualización:** 2026-12-23
 
 ## 1. Visión general
@@ -30,6 +30,7 @@ El proyecto se desarrollará como un monolito modular. No se utilizarán microse
 - TypeScript
 - Vite
 - Material UI
+- React Router
 - TanStack Query
 - React Hook Form
 - Zod
@@ -246,6 +247,13 @@ Se evaluarán dos alternativas de navegación:
 - Sidebar lateral.
 
 Ambas alternativas se probarán sobre una estructura de layout compartida antes de decidir el diseño definitivo.
+
+### Organización del código
+
+- `api/`: cliente HTTP centralizado y manejo del token CSRF. Toda comunicación con la API pasa por él.
+- `app/`: configuración general, como el tema, las rutas y TanStack Query.
+- `features/`: funcionalidades, con sus llamadas a la API y sus hooks.
+- `pages/`: páginas asociadas a las rutas.
 
 ### Gestión de datos y formularios
 

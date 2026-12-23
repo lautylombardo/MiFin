@@ -12,7 +12,7 @@ En desarrollo. Todavía no hay una versión utilizable.
 |---|---|
 | Preparación del proyecto (fase 1) | Completada |
 | Autenticación, usuario y cuenta personal (fase 2) | Completada |
-| Interfaz web | Sin comenzar; contiene la plantilla inicial de Vite |
+| Interfaz web (fase 3) | En curso; está lista la base técnica, sin pantallas todavía |
 
 Funcionalidad disponible en la API:
 
@@ -21,14 +21,14 @@ Funcionalidad disponible en la API:
 - **Usuario actual** (`GET /api/auth/me`): devuelve el id y el email. Requiere una sesión iniciada.
 - **Cierre de sesión** (`POST /api/auth/logout`): elimina la cookie de sesión.
 
-El próximo objetivo es la fase 3: crear la estructura visual y conectar la interfaz con la autenticación.
+El próximo objetivo es crear las pantallas de registro e inicio de sesión.
 
 El plan completo está en el [roadmap](docs/05-ROADMAP.md).
 
 ## Tecnologías
 
 - **Backend:** C#, .NET 10, ASP.NET Core Web API, ASP.NET Core Identity, Entity Framework Core 10 y SQL Server 2022, con Clean Architecture.
-- **Frontend:** React, TypeScript, Vite, Material UI, TanStack Query, React Hook Form, Zod y Recharts.
+- **Frontend:** React, TypeScript, Vite, Material UI, React Router, TanStack Query, React Hook Form, Zod y Recharts.
 - **Pruebas:** xUnit, Vitest y React Testing Library.
 - **Infraestructura:** Docker Compose. GitHub Actions está previsto para la fase 8.
 
@@ -114,9 +114,10 @@ La aplicación queda disponible en `http://localhost:5173`. Vite redirige `/api`
 
 ```bash
 dotnet test backend/MiFin.slnx
+npm test --prefix frontend
 ```
 
-Las pruebas de integración requieren SQL Server en ejecución y la cadena de conexión configurada. Utilizan una base de datos temporal, que se elimina al terminar.
+Las pruebas de integración del backend requieren SQL Server en ejecución y la cadena de conexión configurada. Utilizan una base de datos temporal, que se elimina al terminar.
 
 Si la API está en ejecución, hay que detenerla antes de ejecutar las pruebas para que no bloquee la compilación.
 

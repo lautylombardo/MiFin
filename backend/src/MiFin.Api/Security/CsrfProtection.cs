@@ -7,6 +7,9 @@ public static class CsrfProtection
 {
     public const string HeaderName = "X-CSRF-TOKEN";
 
+    /// <summary>Lets the frontend tell this error apart from invalid data and renew the token.</summary>
+    public const string ErrorCode = "invalid_csrf_token";
+
     /// <summary>
     /// JavaScript that makes Swagger UI send the token, as the frontend does.
     /// It returns a promise because Swashbuckle does not support async functions here.
@@ -41,6 +44,7 @@ public static class CsrfProtection
 
             await TypedResults.Problem(
                 title: "The CSRF token is missing or invalid.",
-                statusCode: StatusCodes.Status400BadRequest).ExecuteAsync(context);
+                statusCode: StatusCodes.Status400BadRequest,
+                extensions: new Dictionary<string, object?> { ["code"] = ErrorCode }).ExecuteAsync(context);
         });
 }

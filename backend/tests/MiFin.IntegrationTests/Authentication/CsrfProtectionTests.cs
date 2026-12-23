@@ -114,6 +114,6 @@ public class CsrfProtectionTests(MiFinApiFactory factory) : IClassFixture<MiFinA
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.False(response.Headers.Contains("Set-Cookie"));
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal("The CSRF token is missing or invalid.", body.GetProperty("title").GetString());
+        Assert.Equal("invalid_csrf_token", body.GetProperty("code").GetString());
     }
 }
