@@ -2,3 +2,14 @@
 
 GET {{MiFin.Api_HostAddress}}/openapi/v1.json
 Accept: application/json
+
+###
+
+# Use the https profile: the session cookie requires HTTPS.
+POST https://localhost:7183/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "Example-Passw0rd"
+}

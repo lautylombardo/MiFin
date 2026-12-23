@@ -14,7 +14,11 @@ En desarrollo. Todavía no hay una versión utilizable.
 | Autenticación, usuario y cuenta personal (fase 2) | En curso |
 | Interfaz web | Sin comenzar; contiene la plantilla inicial de Vite |
 
-Identity y su migración inicial ya están configurados. El próximo objetivo es completar el registro de usuarios, con la creación automática de la cuenta personal.
+Funcionalidad disponible en la API:
+
+- **Registro de usuarios** (`POST /api/auth/register`): recibe email y contraseña, crea el usuario junto con su cuenta personal, con saldo inicial 0, e inicia la sesión mediante una cookie. Si falla cualquiera de los pasos de creación, no se guarda nada.
+
+El próximo objetivo es completar la fase 2 con el inicio y cierre de sesión, la consulta del usuario actual y la protección de endpoints.
 
 El plan completo está en el [roadmap](docs/05-ROADMAP.md).
 
@@ -89,7 +93,10 @@ dotnet ef database update --project backend/src/MiFin.Infrastructure --startup-p
 dotnet run --project backend/src/MiFin.Api --launch-profile https
 ```
 
-La API queda disponible en `https://localhost:7183`. El perfil `https` es necesario porque la cookie de sesión solo se envía por HTTPS. Para comprobar la conexión con la base de datos, abrir `https://localhost:7183/health/database`.
+La API queda disponible en `https://localhost:7183`. El perfil `https` es necesario porque la cookie de sesión solo se envía por HTTPS.
+
+- Documentación interactiva para probar los endpoints: `https://localhost:7183/swagger`
+- Comprobación de la conexión con la base de datos: `https://localhost:7183/health/database`
 
 ### 3. Frontend
 

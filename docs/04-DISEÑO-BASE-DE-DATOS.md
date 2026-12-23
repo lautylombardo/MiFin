@@ -189,10 +189,10 @@ Los movimientos se eliminan físicamente, previa confirmación en la interfaz (F
 
 ## 7. Migraciones
 
-- `InitialIdentity`: tablas de Identity. Ya creada.
-- Las tablas `Accounts`, `Categories` y `Transactions` se incorporarán junto con la funcionalidad que las necesite. `Accounts` será la primera, porque el registro depende de ella.
-- La migración de `Accounts` deberá contemplar los usuarios ya registrados sin cuenta.
-- Antes de aplicar cada migración nueva se verificará que `InitialIdentity` permanezca intacta y que la migración no vuelva a crear ni modifique las tablas de Identity.
+- `InitialIdentity`: tablas de Identity. Aplicada.
+- `AddAccounts`: tabla `Accounts` y creación de la cuenta de los usuarios ya registrados. Aplicada.
+- Las tablas `Categories` y `Transactions` se incorporarán junto con la funcionalidad que las necesite.
+- Antes de aplicar cada migración nueva se verificará que las migraciones anteriores permanezcan intactas y que la migración no vuelva a crear ni modifique las tablas de Identity.
 
 ## 8. Evolución futura
 

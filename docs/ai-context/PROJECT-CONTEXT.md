@@ -1,6 +1,6 @@
 # MiFin — Project Context
 
-**Version:** 1.2
+**Version:** 1.3
 **Last updated:** 2026-12-23
 
 ## Project Summary
@@ -114,11 +114,14 @@ The frontend communicates with the backend through a REST API.
 - Entity Framework Core 10.
 - Migrations managed through EF Core.
 
-Existing tables: ASP.NET Core Identity only.
+Existing tables: ASP.NET Core Identity and `Accounts`.
+
+Existing domain entities:
+
+- `Account`
 
 Planned domain entities:
 
-- `Account`
 - `Category`
 - `Transaction`
 
@@ -151,31 +154,34 @@ Phase 1 (project setup) is complete. Phase 2 (authentication, user, and personal
 Done:
 
 - ASP.NET Core Identity configured with cookie authentication.
-- `InitialIdentity` migration created and applied to the development database.
-
-In progress:
-
-- Registration. `POST /api/auth/register` creates the user and starts the session, and has integration tests. It is **not finished**: it does not create the personal account yet, so it does not satisfy BR-011.
+- `InitialIdentity` and `AddAccounts` migrations created and applied to the development database.
+- Registration. `POST /api/auth/register` creates the user and their personal account in one database transaction, and issues the session cookie only after it commits. Every user has an account (BR-011), including those registered before accounts existed.
+- Integration tests for registration, rollback, the one-account-per-user constraint, and the `AddAccounts` migration.
+- Swagger UI at `/swagger`, in development only.
 
 Not started:
 
 - Login, logout, and current user endpoints.
 - Protected endpoints.
-- `Account`, `Category`, and `Transaction` entities.
+- Endpoints to view the account and edit its initial balance (Phase 4).
+- `Category` and `Transaction` entities.
 - Frontend. It is still the Vite template, with the dependencies installed.
 - Unit tests. The project only contains the template test.
 
+Known limitation:
+
+- Two simultaneous registrations with the same email do not duplicate data, but the second may return 500 instead of 409. To be addressed with global error handling.
+
 ## Next Milestone
 
-Transactional registration with automatic creation of the personal account:
+Complete Phase 2:
 
-1. Create the `Account` entity, its configuration, and its migration, without altering the Identity tables.
-2. Handle users who registered before accounts existed.
-3. Create the user and the account in one database transaction, rolling back both if either fails.
-4. Issue the authentication cookie only after the transaction commits.
-5. Test the successful flow and the rollback.
+1. Login with email and password.
+2. Logout.
+3. Current user endpoint, which is also the first protected endpoint.
+4. Integration tests for each one, including unauthenticated access.
 
-Then complete Phase 2 with login, logout, the user profile, and protected endpoints. React integration belongs to Phase 3.
+React integration belongs to Phase 3.
 
 Follow the full roadmap in `docs/05-ROADMAP.md`.
 

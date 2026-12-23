@@ -1,7 +1,7 @@
 # MiFin — Development Roadmap
 
 **Estado:** En desarrollo
-**Versión:** 1.2
+**Versión:** 1.3
 **Última actualización:** 2026-12-23
 
 ## Objetivo
@@ -42,16 +42,17 @@ Tareas:
 
 Tareas:
 
-- Integrar ASP.NET Core Identity y configurar la persistencia de usuarios.
-- Configurar la autenticación mediante cookies.
-- Implementar el registro con email y contraseña.
-- Crear la entidad `Account` y su migración, sin alterar las tablas de Identity.
-- Crear el usuario y su cuenta personal en una misma transacción.
-- Contemplar los usuarios ya registrados sin cuenta.
-- Implementar inicio y cierre de sesión.
-- Proteger los endpoints que requieran autenticación.
-- Permitir consultar el perfil básico del usuario.
-- Implementar pruebas de autenticación, incluida la reversión del registro cuando falla la creación de la cuenta.
+- [x] Integrar ASP.NET Core Identity y configurar la persistencia de usuarios.
+- [x] Configurar la autenticación mediante cookies.
+- [x] Implementar el registro con email y contraseña.
+- [x] Crear la entidad `Account` y su migración, sin alterar las tablas de Identity.
+- [x] Crear el usuario y su cuenta personal en una misma transacción.
+- [x] Contemplar los usuarios ya registrados sin cuenta.
+- [x] Implementar pruebas del registro, incluida la reversión cuando falla la creación de la cuenta.
+- [ ] Implementar inicio y cierre de sesión.
+- [ ] Permitir consultar el perfil básico del usuario.
+- [ ] Proteger los endpoints que requieran autenticación.
+- [ ] Implementar pruebas de inicio y cierre de sesión, y de acceso sin autenticación.
 
 **Resultado esperado:** un usuario puede registrarse, iniciar y cerrar sesión, y acceder a sus datos. Todo usuario registrado tiene su cuenta personal.
 

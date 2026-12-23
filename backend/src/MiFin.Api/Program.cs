@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using MiFin.Api.Endpoints;
+using MiFin.Application.Authentication;
 using MiFin.Infrastructure.Identity;
 using MiFin.Infrastructure.Persistence;
 
@@ -45,6 +47,10 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddAuthorization();
 
+builder.Services.AddScoped<IAuthService, AuthService>();
+
+builder.Services.AddValidation();
+
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -52,12 +58,16 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.UseSwaggerUI(options =>
+        options.SwaggerEndpoint("/openapi/v1.json", "MiFin API v1"));
 }
 
 app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapAuthEndpoints();
 
 app.MapGet("/health/database", async (MiFinDbContext dbContext) =>
 {
