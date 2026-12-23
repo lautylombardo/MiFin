@@ -1,7 +1,7 @@
 # MiFin — Decisiones Técnicas
 
 **Estado:** En desarrollo
-**Versión:** 1.2
+**Versión:** 1.3
 **Última actualización:** 2026-12-23
 
 ## 1. Objetivo
@@ -129,6 +129,22 @@ El usuario y su cuenta personal se crearán en una misma transacción de base de
 La cookie de autenticación se generará únicamente después de confirmar la transacción.
 
 Esto evita que existan usuarios registrados sin cuenta.
+
+**DEC-038 — Protección del inicio de sesión**
+
+Después de 5 intentos fallidos consecutivos, el usuario quedará bloqueado durante 5 minutos. Se utilizará el mecanismo de Identity, sin lógica propia.
+
+El inicio de sesión devolverá la misma respuesta 401 cuando el email no exista, la contraseña sea incorrecta o el usuario esté bloqueado, para no revelar qué emails están registrados. Como consecuencia, una persona bloqueada no recibirá un aviso específico.
+
+El registro sí responde 409 cuando el email ya existe. Evitarlo requeriría verificación por email, que está fuera del MVP.
+
+**DEC-039 — Duración y cierre de la sesión**
+
+Se utilizará una cookie de sesión del navegador, no persistente y sin opción «Recordarme». El ticket de autenticación que contiene tiene una expiración interna de 14 días con renovación deslizante, según los valores predeterminados de ASP.NET Core.
+
+El cierre de sesión no requerirá autorización y responderá 204 también cuando no exista una sesión, por lo que podrá repetirse sin error.
+
+El cierre es local: elimina la cookie del navegador, pero no revoca copias obtenidas previamente, que seguirán siendo válidas hasta que venza su ticket. Se acepta esta limitación durante el MVP. Revocarlas exigiría cerrar todas las sesiones del usuario o almacenar las sesiones en el servidor.
 
 ## 6. Base de datos y modelo financiero
 

@@ -1,6 +1,6 @@
 # MiFin — Project Context
 
-**Version:** 1.3
+**Version:** 1.4
 **Last updated:** 2026-12-23
 
 ## Project Summary
@@ -149,39 +149,39 @@ The approved schema is defined in `docs/04-DISEÑO-BASE-DE-DATOS.md`.
 
 ## Current State
 
-Phase 1 (project setup) is complete. Phase 2 (authentication, user, and personal account) is in progress.
+Phases 1 (project setup) and 2 (authentication, user, and personal account) are complete. Phase 3 (visual structure and navigation) has not started.
 
 Done:
 
 - ASP.NET Core Identity configured with cookie authentication.
 - `InitialIdentity` and `AddAccounts` migrations created and applied to the development database.
 - Registration. `POST /api/auth/register` creates the user and their personal account in one database transaction, and issues the session cookie only after it commits. Every user has an account (BR-011), including those registered before accounts existed.
-- Integration tests for registration, rollback, the one-account-per-user constraint, and the `AddAccounts` migration.
+- Login. `POST /api/auth/login` locks the user for 5 minutes after 5 failed attempts, and returns the same 401 for every rejected login (DEC-038).
+- Current user. `GET /api/auth/me` requires a session and returns the id and email from the session claims.
+- Logout. `POST /api/auth/logout` deletes the session cookie and always returns 204 (DEC-039).
+- Integration tests for all the authentication endpoints, registration rollback, the one-account-per-user constraint, and the `AddAccounts` migration.
 - Swagger UI at `/swagger`, in development only.
 
 Not started:
 
-- Login, logout, and current user endpoints.
-- Protected endpoints.
 - Endpoints to view the account and edit its initial balance (Phase 4).
 - `Category` and `Transaction` entities.
 - Frontend. It is still the Vite template, with the dependencies installed.
 - Unit tests. The project only contains the template test.
 
-Known limitation:
+Known limitations:
 
 - Two simultaneous registrations with the same email do not duplicate data, but the second may return 500 instead of 409. To be addressed with global error handling.
+- Logout deletes the browser cookie but does not revoke copies of it. Accepted for the MVP.
+- `/me` reads the email from the session. If email editing is added, the session must be refreshed after a change.
 
 ## Next Milestone
 
-Complete Phase 2:
+Phase 3, visual structure and navigation:
 
-1. Login with email and password.
-2. Logout.
-3. Current user endpoint, which is also the first protected endpoint.
-4. Integration tests for each one, including unauthenticated access.
-
-React integration belongs to Phase 3.
+1. Create the main layout with Material UI, and evaluate header and sidebar navigation.
+2. Define CORS with credentials and CSRF protection. **Both are pending** and are required before React uses the session cookie.
+3. Integrate registration, login, logout, and the current user with React.
 
 Follow the full roadmap in `docs/05-ROADMAP.md`.
 

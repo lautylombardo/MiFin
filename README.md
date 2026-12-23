@@ -11,14 +11,17 @@ En desarrollo. Todavía no hay una versión utilizable.
 | Área | Estado |
 |---|---|
 | Preparación del proyecto (fase 1) | Completada |
-| Autenticación, usuario y cuenta personal (fase 2) | En curso |
+| Autenticación, usuario y cuenta personal (fase 2) | Completada |
 | Interfaz web | Sin comenzar; contiene la plantilla inicial de Vite |
 
 Funcionalidad disponible en la API:
 
 - **Registro de usuarios** (`POST /api/auth/register`): recibe email y contraseña, crea el usuario junto con su cuenta personal, con saldo inicial 0, e inicia la sesión mediante una cookie. Si falla cualquiera de los pasos de creación, no se guarda nada.
+- **Inicio de sesión** (`POST /api/auth/login`): bloquea al usuario durante 5 minutos después de 5 intentos fallidos.
+- **Usuario actual** (`GET /api/auth/me`): devuelve el id y el email. Requiere una sesión iniciada.
+- **Cierre de sesión** (`POST /api/auth/logout`): elimina la cookie de sesión.
 
-El próximo objetivo es completar la fase 2 con el inicio y cierre de sesión, la consulta del usuario actual y la protección de endpoints.
+El próximo objetivo es la fase 3: crear la estructura visual y conectar la interfaz con la autenticación.
 
 El plan completo está en el [roadmap](docs/05-ROADMAP.md).
 

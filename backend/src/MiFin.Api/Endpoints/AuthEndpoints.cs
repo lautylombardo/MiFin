@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Http.HttpResults;
 using MiFin.Application.Authentication;
 
@@ -11,6 +12,16 @@ public static class AuthEndpoints
 
         group.MapPost("/register", RegisterAsync)
             .ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapPost("/login", LoginAsync)
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
+
+        group.MapGet("/me", GetCurrentUser)
+            .RequireAuthorization()
+            .Produces(StatusCodes.Status401Unauthorized);
+
+        // No authorization: logging out without a session also succeeds.
+        group.MapPost("/logout", LogoutAsync);
 
         return app;
     }
@@ -29,5 +40,33 @@ public static class AuthEndpoints
                 statusCode: StatusCodes.Status409Conflict),
             _ => TypedResults.ValidationProblem(result.Errors!)
         };
+    }
+
+    private static async Task<Results<Ok<UserResponse>, ProblemHttpResult>> LoginAsync(
+        LoginRequest request,
+        IAuthService authService)
+    {
+        var user = await authService.LoginAsync(request);
+
+        // Same response for unknown emails, wrong passwords and locked out users,
+        // so it does not reveal which emails are registered.
+        return user is null
+            ? TypedResults.Problem(
+                title: "The email or password is incorrect.",
+                statusCode: StatusCodes.Status401Unauthorized)
+            : TypedResults.Ok(user);
+    }
+
+    // Identity stores both claims in the session cookie when the user logs in.
+    private static Ok<UserResponse> GetCurrentUser(ClaimsPrincipal user) =>
+        TypedResults.Ok(new UserResponse(
+            user.FindFirstValue(ClaimTypes.NameIdentifier)!,
+            user.FindFirstValue(ClaimTypes.Email)!));
+
+    private static async Task<NoContent> LogoutAsync(IAuthService authService)
+    {
+        await authService.LogoutAsync();
+
+        return TypedResults.NoContent();
     }
 }

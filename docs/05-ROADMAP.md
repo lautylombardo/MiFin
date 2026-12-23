@@ -1,7 +1,7 @@
 # MiFin — Development Roadmap
 
 **Estado:** En desarrollo
-**Versión:** 1.3
+**Versión:** 1.4
 **Última actualización:** 2026-12-23
 
 ## Objetivo
@@ -36,7 +36,7 @@ Tareas:
 
 ## Fase 2 — Autenticación, usuario y cuenta personal
 
-**Estado:** En curso
+**Estado:** Completada
 
 **Objetivo:** permitir el acceso seguro a la aplicación y garantizar que cada usuario disponga de su cuenta personal desde el registro.
 
@@ -49,10 +49,10 @@ Tareas:
 - [x] Crear el usuario y su cuenta personal en una misma transacción.
 - [x] Contemplar los usuarios ya registrados sin cuenta.
 - [x] Implementar pruebas del registro, incluida la reversión cuando falla la creación de la cuenta.
-- [ ] Implementar inicio y cierre de sesión.
-- [ ] Permitir consultar el perfil básico del usuario.
-- [ ] Proteger los endpoints que requieran autenticación.
-- [ ] Implementar pruebas de inicio y cierre de sesión, y de acceso sin autenticación.
+- [x] Implementar inicio y cierre de sesión, con bloqueo por intentos fallidos.
+- [x] Permitir consultar el perfil básico del usuario.
+- [x] Proteger los endpoints que requieran autenticación.
+- [x] Implementar pruebas de inicio y cierre de sesión, y de acceso sin autenticación.
 
 **Resultado esperado:** un usuario puede registrarse, iniciar y cerrar sesión, y acceder a sus datos. Todo usuario registrado tiene su cuenta personal.
 

@@ -57,4 +57,25 @@ public class AuthService(
 
         return new RegisterResult(RegisterStatus.Invalid, Errors: errors);
     }
+
+    public async Task<UserResponse?> LoginAsync(LoginRequest request)
+    {
+        var user = await userManager.FindByEmailAsync(request.Email);
+
+        if (user is null)
+        {
+            return null;
+        }
+
+        // Also fails while the user is locked out, even with the right password.
+        var result = await signInManager.PasswordSignInAsync(
+            user,
+            request.Password,
+            isPersistent: false,
+            lockoutOnFailure: true);
+
+        return result.Succeeded ? new UserResponse(user.Id, user.Email!) : null;
+    }
+
+    public Task LogoutAsync() => signInManager.SignOutAsync();
 }
