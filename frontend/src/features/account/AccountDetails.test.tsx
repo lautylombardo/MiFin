@@ -30,6 +30,19 @@ it('shows the account', async () => {
 
   expect(await screen.findByRole('heading', { name: 'Cuenta personal' })).toBeInTheDocument()
   expect(screen.getByText('$ 1.500,50')).toBeInTheDocument()
+  expect(screen.getByText('$ 2.300,25')).toBeInTheDocument()
+  expect(screen.getByText(/también los de fechas futuras/)).toBeInTheDocument()
+})
+
+it('updates the current balance after changing the initial one', async () => {
+  await openForm()
+  expect(screen.getByText('$ 2.300,25')).toBeInTheDocument()
+
+  await save('1000')
+  await confirm()
+
+  expect(await screen.findByText('$ 1.799,75')).toBeInTheDocument()
+  expect(screen.queryByText('$ 2.300,25')).not.toBeInTheDocument()
 })
 
 it('changes the initial balance, which can be negative', async () => {
@@ -79,7 +92,10 @@ it('shows the progress and cannot be closed while saving', async () => {
     INITIAL_BALANCE_PATH,
     () =>
       new Promise((resolve) => {
-        respond = () => resolve(Response.json({ name: 'Cuenta personal', initialBalance: 300 }))
+        respond = () =>
+          resolve(
+            Response.json({ name: 'Cuenta personal', initialBalance: 300, currentBalance: 1099.75 }),
+          )
       }),
   )
   await save('300')

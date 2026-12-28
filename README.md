@@ -26,7 +26,7 @@ Funcionalidad disponible en la API:
 - **Categorías** (`/api/categories`): permite crear, consultar, renombrar, desactivar y reactivar categorías de ingresos y gastos. Requiere una sesión iniciada.
 - **Movimientos** (`/api/transactions`): permite crear, consultar, modificar y eliminar ingresos y gastos. Requiere una sesión iniciada.
 
-Estas funciones también están disponibles en la interfaz web, excepto el saldo actual y los movimientos, cuya sección todavía no tiene contenido. El próximo objetivo es incorporarlos.
+Estas funciones también están disponibles en la interfaz web, excepto los movimientos: su sección todavía no tiene contenido. El próximo objetivo es crear esa pantalla.
 
 El plan completo está en el [roadmap](docs/05-ROADMAP.md).
 

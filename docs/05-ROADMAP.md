@@ -112,7 +112,7 @@ Tareas:
 - [ ] Modificar movimientos.
 - [ ] Eliminar movimientos, con confirmación previa.
 - [x] Calcular el saldo actual en la API, a partir del saldo inicial y los movimientos.
-- [ ] Mostrar el saldo actual en la pantalla de la cuenta.
+- [x] Mostrar el saldo actual en la pantalla de la cuenta.
 - [x] Impedir la asignación de categorías desactivadas o de distinto tipo.
 - [ ] Validar importes y datos obligatorios.
 - [ ] Implementar pruebas unitarias y de integración, incluida la propiedad de los datos.

@@ -24,6 +24,13 @@ export function AccountDetails() {
       <Typography component="h2" variant="h6" gutterBottom>
         {account.name}
       </Typography>
+      <Typography color="textSecondary">Saldo actual</Typography>
+      <Typography variant="h4" component="p" sx={{ overflowWrap: 'anywhere' }}>
+        {formatMoney(account.currentBalance)}
+      </Typography>
+      <Typography variant="body2" color="textSecondary" sx={{ mb: 3 }}>
+        Incluye todos tus movimientos, también los de fechas futuras.
+      </Typography>
       {isEditing ? (
         <InitialBalanceForm
           initialBalance={account.initialBalance}
