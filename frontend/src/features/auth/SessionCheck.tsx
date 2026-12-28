@@ -1,9 +1,7 @@
-import Alert from '@mui/material/Alert'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import CircularProgress from '@mui/material/CircularProgress'
 import Container from '@mui/material/Container'
 import type { ReactNode } from 'react'
+import { LoadErrorAlert } from '../../components/LoadErrorAlert.tsx'
+import { LoadingIndicator } from '../../components/LoadingIndicator.tsx'
 import type { User } from './authApi.ts'
 import { useCurrentUser } from './useCurrentUser.ts'
 
@@ -21,25 +19,12 @@ export function SessionCheck({ children }: SessionCheckProps) {
   }
 
   if (isFetching) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-        <CircularProgress aria-label="Comprobando la sesión" />
-      </Box>
-    )
+    return <LoadingIndicator label="Comprobando la sesión" />
   }
 
   return (
     <Container component="main" maxWidth="sm" sx={{ py: 6 }}>
-      <Alert
-        severity="error"
-        action={
-          <Button color="inherit" size="small" onClick={() => refetch()}>
-            Reintentar
-          </Button>
-        }
-      >
-        No se pudo conectar con el servidor.
-      </Alert>
+      <LoadErrorAlert onRetry={() => refetch()} />
     </Container>
   )
 }

@@ -58,7 +58,7 @@ Tareas:
 
 ## Fase 3 — Estructura visual y navegación
 
-**Estado:** En curso
+**Estado:** Completada
 
 **Objetivo:** construir la estructura principal de la aplicación.
 
@@ -75,23 +75,26 @@ Tareas:
 - [x] Crear layout principal.
 - [x] Evaluar navegación mediante header y sidebar.
 - [x] Implementar la opción de navegación seleccionada.
-- [ ] Implementar componentes visuales reutilizables.
+- [x] Implementar los primeros componentes visuales reutilizables. Los demás se incorporarán cuando una funcionalidad los necesite.
 
 **Resultado esperado:** aplicación navegable con una estructura visual consistente.
 
 ## Fase 4 — Cuenta personal y categorías
 
+**Estado:** En curso
+
 **Objetivo:** permitir administrar el saldo inicial y las categorías que clasificarán los movimientos.
 
 Tareas:
 
-- Consultar la cuenta personal y su saldo actual.
-- Editar el saldo inicial.
-- Crear, consultar y modificar categorías de ingresos y gastos.
-- Impedir categorías duplicadas y cambios de tipo.
-- Desactivar y reactivar categorías.
-- Evaluar la incorporación de categorías predeterminadas.
-- Implementar validaciones y pruebas.
+- [x] Consultar la cuenta personal y su saldo inicial. El saldo actual se incorporará con los movimientos, en la fase 5.
+- [x] Editar el saldo inicial.
+- [x] Implementar validaciones y pruebas de la cuenta.
+- [ ] Crear, consultar y modificar categorías de ingresos y gastos.
+- [ ] Impedir categorías duplicadas y cambios de tipo.
+- [ ] Desactivar y reactivar categorías.
+- [ ] Evaluar la incorporación de categorías predeterminadas.
+- [ ] Implementar validaciones y pruebas de las categorías.
 
 **Resultado esperado:** el usuario puede definir su saldo inicial y organizar sus categorías de ingresos y gastos.
 

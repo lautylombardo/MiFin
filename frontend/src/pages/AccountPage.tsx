@@ -1,10 +1,10 @@
-import Typography from '@mui/material/Typography'
 import { Page } from '../components/Page.tsx'
+import { AccountDetails } from '../features/account/AccountDetails.tsx'
 
 export function AccountPage() {
   return (
     <Page title="Cuenta">
-      <Typography color="textSecondary">Esta sección todavía no está disponible.</Typography>
+      <AccountDetails />
     </Page>
   )
 }

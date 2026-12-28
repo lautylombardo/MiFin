@@ -12,7 +12,8 @@ En desarrollo. Todavía no hay una versión utilizable.
 |---|---|
 | Preparación del proyecto (fase 1) | Completada |
 | Autenticación, usuario y cuenta personal (fase 2) | Completada |
-| Interfaz web (fase 3) | En curso; están listos el registro, el inicio y el cierre de sesión, y la navegación |
+| Interfaz web (fase 3) | Completada |
+| Cuenta personal y categorías (fase 4) | En curso; está lista la cuenta personal |
 
 Funcionalidad disponible en la API:
 
@@ -20,8 +21,10 @@ Funcionalidad disponible en la API:
 - **Inicio de sesión** (`POST /api/auth/login`): bloquea al usuario durante 5 minutos después de 5 intentos fallidos.
 - **Usuario actual** (`GET /api/auth/me`): devuelve el id y el email. Requiere una sesión iniciada.
 - **Cierre de sesión** (`POST /api/auth/logout`): elimina la cookie de sesión.
+- **Cuenta personal** (`GET /api/account`): devuelve el nombre y el saldo inicial. Requiere una sesión iniciada.
+- **Saldo inicial** (`PUT /api/account/initial-balance`): modifica el saldo inicial, que puede ser negativo. Requiere una sesión iniciada.
 
-Estas funciones también están disponibles en la interfaz web. La navegación entre las secciones principales está lista, pero Movimientos, Categorías y Cuenta todavía no tienen contenido. El próximo objetivo es completar los componentes visuales reutilizables.
+Estas funciones también están disponibles en la interfaz web. Las secciones Movimientos y Categorías todavía no tienen contenido. El próximo objetivo es administrar las categorías de ingresos y gastos.
 
 El plan completo está en el [roadmap](docs/05-ROADMAP.md).
 

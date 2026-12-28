@@ -8,6 +8,7 @@ import { clearCsrfToken, CSRF_HEADER, getCsrfToken, INVALID_CSRF_TOKEN } from '.
 export const apiClient = {
   get: async <T>(path: string): Promise<T> => readBody<T>(await fetch(path)),
   post: <T = void>(path: string, body?: unknown): Promise<T> => write<T>('POST', path, body),
+  put: <T = void>(path: string, body?: unknown): Promise<T> => write<T>('PUT', path, body),
 }
 
 async function write<T>(method: string, path: string, body: unknown): Promise<T> {

@@ -1,6 +1,6 @@
 # MiFin — Project Context
 
-**Version:** 1.8
+**Version:** 1.9
 **Last updated:** 2026-12-28
 
 ## Project Summary
@@ -150,7 +150,7 @@ The approved schema is defined in `docs/04-DISEÑO-BASE-DE-DATOS.md`.
 
 ## Current State
 
-Phases 1 (project setup) and 2 (authentication, user, and personal account) are complete. Phase 3 (visual structure and navigation) is in progress.
+Phases 1 (project setup), 2 (authentication, user, and personal account), and 3 (visual structure and navigation) are complete. Phase 4 (personal account and categories) is in progress.
 
 Done:
 
@@ -167,14 +167,14 @@ Done:
 - Frontend base: Material UI theme, TanStack Query, React Router, and a central API client that sends and renews the CSRF token, with Vitest tests.
 - Authentication in the frontend: registration and login forms, private routes, logout, and session expiration (DEC-041).
 - Main layout in `frontend/src/layout/`: header with the app name and logout, and sidebar navigation that becomes a menu on small screens (DEC-023).
-- Routes for the main sections. The transactions, categories, and account pages are placeholders.
+- Routes for the main sections. The transactions and categories pages are placeholders.
+- Personal account. `GET /api/account` returns the name and initial balance, and `PUT /api/account/initial-balance` changes the balance. The account page shows and edits it. The name cannot be changed (FR-009).
 
 Not started:
 
-- Endpoints to view the account and edit its initial balance (Phase 4).
+- Current balance (FR-011). It will be calculated when transactions exist (Phase 5).
 - `Category` and `Transaction` entities.
-- Content of the main sections. `HomePage` is temporary: it shows the user's email.
-- Unit tests. The project only contains the template test.
+- Content of the transactions and categories pages. `HomePage` is temporary: it shows the user's email.
 
 Known limitations:
 
@@ -184,9 +184,12 @@ Known limitations:
 
 ## Next Milestone
 
-Phase 3, visual structure and navigation:
+Phase 4, categories:
 
-1. Implement the reusable visual components that the main sections need.
+1. Create the `Category` entity and its migration.
+2. Create, view, edit, deactivate, and reactivate categories, in the API and the frontend.
+
+Add reusable visual components only when a feature needs them.
 
 Follow the full roadmap in `docs/05-ROADMAP.md`.
 

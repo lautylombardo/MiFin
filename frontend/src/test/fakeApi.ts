@@ -17,6 +17,7 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
   const requests: ReceivedRequest[] = []
   let session = 0
   let user = initialUser
+  let account = { name: 'Cuenta personal', initialBalance: 1500.5 }
   let failure: (() => Response) | undefined
   const overrides = new Map<string, () => Response>()
 
@@ -41,6 +42,10 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
       return user ? json(200, user) : new Response(null, { status: 401 })
     }
 
+    if (request.path === '/api/account' && user) {
+      return json(200, account)
+    }
+
     if (request.method === 'GET') {
       return user ? json(200, { ownerId: user.id }) : new Response(null, { status: 401 })
     }
@@ -62,6 +67,9 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
       case '/api/auth/logout':
         changeSession(null)
         return new Response(null, { status: 204 })
+      case '/api/account/initial-balance':
+        account = { ...account, ...(request.body as { initialBalance: number }) }
+        return json(200, account)
       case '/api/invalid':
         return json(400, { title: 'Invalid data', errors: { Email: ['Required'] } })
       default:
