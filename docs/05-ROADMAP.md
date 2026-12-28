@@ -90,11 +90,11 @@ Tareas:
 - [x] Consultar la cuenta personal y su saldo inicial. El saldo actual se incorporará con los movimientos, en la fase 5.
 - [x] Editar el saldo inicial.
 - [x] Implementar validaciones y pruebas de la cuenta.
-- [ ] Crear, consultar y modificar categorías de ingresos y gastos.
-- [ ] Impedir categorías duplicadas y cambios de tipo.
-- [ ] Desactivar y reactivar categorías.
-- [ ] Evaluar la incorporación de categorías predeterminadas.
-- [ ] Implementar validaciones y pruebas de las categorías.
+- [x] Evaluar la incorporación de categorías predeterminadas. Los usuarios comienzan sin categorías.
+- [x] Crear la entidad `Category` y su migración.
+- [x] Implementar en la API la creación, consulta, modificación, desactivación y reactivación de categorías, con sus validaciones y pruebas.
+- [x] Impedir categorías duplicadas y cambios de tipo.
+- [ ] Crear la pantalla para administrar las categorías.
 
 **Resultado esperado:** el usuario puede definir su saldo inicial y organizar sus categorías de ingresos y gastos.
 

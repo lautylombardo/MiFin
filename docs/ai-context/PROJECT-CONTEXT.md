@@ -1,6 +1,6 @@
 # MiFin — Project Context
 
-**Version:** 1.9
+**Version:** 1.10
 **Last updated:** 2026-12-28
 
 ## Project Summary
@@ -115,16 +115,16 @@ The frontend communicates with the backend through a REST API.
 - Entity Framework Core 10.
 - Migrations managed through EF Core.
 
-Existing tables: ASP.NET Core Identity and `Accounts`.
+Existing tables: ASP.NET Core Identity, `Accounts`, and `Categories`.
 
 Existing domain entities:
 
 - `Account`
+- `Category`
 
 Planned domain entities:
 
-- `Category`
-- `Transaction`
+- `Transaction`. It will reuse the `TransactionType` enum of `Category`.
 
 `ApplicationUser` extends `IdentityUser` and lives in Infrastructure, not in Domain.
 
@@ -155,7 +155,7 @@ Phases 1 (project setup), 2 (authentication, user, and personal account), and 3 
 Done:
 
 - ASP.NET Core Identity configured with cookie authentication.
-- `InitialIdentity` and `AddAccounts` migrations created and applied to the development database.
+- `InitialIdentity`, `AddAccounts`, and `AddCategories` migrations created and applied to the development database.
 - Registration. `POST /api/auth/register` creates the user and their personal account in one database transaction, and issues the session cookie only after it commits. Every user has an account (BR-011), including those registered before accounts existed.
 - Login. `POST /api/auth/login` locks the user for 5 minutes after 5 failed attempts, and returns the same 401 for every rejected login (DEC-038).
 - Current user. `GET /api/auth/me` requires a session and returns the id and email from the session claims.
@@ -169,11 +169,13 @@ Done:
 - Main layout in `frontend/src/layout/`: header with the app name and logout, and sidebar navigation that becomes a menu on small screens (DEC-023).
 - Routes for the main sections. The transactions and categories pages are placeholders.
 - Personal account. `GET /api/account` returns the name and initial balance, and `PUT /api/account/initial-balance` changes the balance. The account page shows and edits it. The name cannot be changed (FR-009).
+- Categories API. `/api/categories` lists, creates, renames, deactivates, and reactivates categories. A repeated name returns 409 with the existing category, also for simultaneous requests (DEC-019). New users start without categories.
 
 Not started:
 
 - Current balance (FR-011). It will be calculated when transactions exist (Phase 5).
-- `Category` and `Transaction` entities.
+- `Transaction` entity.
+- Categories page.
 - Content of the transactions and categories pages. `HomePage` is temporary: it shows the user's email.
 
 Known limitations:
@@ -186,8 +188,7 @@ Known limitations:
 
 Phase 4, categories:
 
-1. Create the `Category` entity and its migration.
-2. Create, view, edit, deactivate, and reactivate categories, in the API and the frontend.
+1. Create the categories page: list, create, rename, deactivate, and reactivate. Offer to reactivate when the API reports that the repeated name belongs to an inactive category.
 
 Add reusable visual components only when a feature needs them.
 

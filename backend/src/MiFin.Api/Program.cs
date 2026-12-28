@@ -1,10 +1,13 @@
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MiFin.Api.Endpoints;
 using MiFin.Api.Security;
 using MiFin.Application.Accounts;
 using MiFin.Application.Authentication;
+using MiFin.Application.Categories;
 using MiFin.Infrastructure.Accounts;
+using MiFin.Infrastructure.Categories;
 using MiFin.Infrastructure.Identity;
 using MiFin.Infrastructure.Persistence;
 
@@ -57,8 +60,12 @@ builder.Services.AddCsrfProtection();
 
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IAccountService, AccountService>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 builder.Services.AddValidation();
+
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 
 builder.Services.AddOpenApi();
 
@@ -82,6 +89,7 @@ app.UseCsrfProtection();
 
 app.MapAuthEndpoints();
 app.MapAccountEndpoints();
+app.MapCategoryEndpoints();
 
 app.MapGet("/health/database", async (MiFinDbContext dbContext) =>
 {

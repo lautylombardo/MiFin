@@ -201,6 +201,12 @@ Las categorías no se eliminarán: podrán desactivarse y reactivarse. Una categ
 
 No se permitirán categorías con el mismo nombre y tipo para un usuario, aunque una esté desactivada. Para volver a utilizarla, se reactivará la existente.
 
+Los usuarios nuevos comenzarán sin categorías. Las predeterminadas podrán incorporarse más adelante.
+
+Ante un nombre repetido, la API responde 409 con el código `category_name_taken` e incluye la categoría existente, para que el frontend pueda ofrecer reactivarla. El nombre se comprueba antes de guardar, y el índice único resuelve las solicitudes simultáneas con la misma respuesta.
+
+Las categorías de otro usuario responden 404, igual que las inexistentes.
+
 **DEC-020 — Importes monetarios**
 
 Los importes se representarán utilizando `decimal`.

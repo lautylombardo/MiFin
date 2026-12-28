@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http.HttpResults;
+using MiFin.Api.Security;
 using MiFin.Application.Accounts;
 
 namespace MiFin.Api.Endpoints;
@@ -26,7 +27,7 @@ public static class AccountEndpoints
         ClaimsPrincipal user,
         IAccountService accountService,
         CancellationToken cancellationToken) =>
-        TypedResults.Ok(await accountService.GetAsync(GetUserId(user), cancellationToken));
+        TypedResults.Ok(await accountService.GetAsync(user.GetUserId(), cancellationToken));
 
     private static async Task<Ok<AccountResponse>> UpdateInitialBalanceAsync(
         UpdateInitialBalanceRequest request,
@@ -34,11 +35,7 @@ public static class AccountEndpoints
         IAccountService accountService,
         CancellationToken cancellationToken) =>
         TypedResults.Ok(await accountService.UpdateInitialBalanceAsync(
-            GetUserId(user),
+            user.GetUserId(),
             request.InitialBalance!.Value,
             cancellationToken));
-
-    // The owner always comes from the session, never from the request.
-    private static string GetUserId(ClaimsPrincipal user) =>
-        user.FindFirstValue(ClaimTypes.NameIdentifier)!;
 }

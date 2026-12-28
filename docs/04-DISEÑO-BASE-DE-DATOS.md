@@ -1,7 +1,7 @@
 # MiFin — Diseño de Base de Datos
 
 **Estado:** Aprobado
-**Versión:** 1.3
+**Versión:** 1.4
 **Última actualización:** 2026-12-28
 
 ## 1. Introducción
@@ -138,6 +138,8 @@ Ninguna de estas relaciones elimina en cascada (`NO ACTION`). La eliminación de
 
 El índice único de `Categories` no se filtra por `IsActive`: la restricción alcanza también a las categorías desactivadas.
 
+Los nombres se comparan con la intercalación predeterminada de SQL Server, que no distingue mayúsculas pero sí acentos: `Comida` y `comida` son el mismo nombre, `Café` y `Cafe` no.
+
 No se crea un índice para la búsqueda por descripción: opera sobre los movimientos de un solo usuario.
 
 ## 6. Reglas de negocio y persistencia
@@ -192,7 +194,8 @@ Los movimientos se eliminan físicamente, previa confirmación en la interfaz (F
 
 - `InitialIdentity`: tablas de Identity. Aplicada.
 - `AddAccounts`: tabla `Accounts` y creación de la cuenta de los usuarios ya registrados. Aplicada.
-- Las tablas `Categories` y `Transactions` se incorporarán junto con la funcionalidad que las necesite.
+- `AddCategories`: tabla `Categories`. Aplicada.
+- La tabla `Transactions` se incorporará junto con la funcionalidad que la necesite.
 - Antes de aplicar cada migración nueva se verificará que las migraciones anteriores permanezcan intactas y que la migración no vuelva a crear ni modifique las tablas de Identity.
 
 ## 8. Evolución futura
