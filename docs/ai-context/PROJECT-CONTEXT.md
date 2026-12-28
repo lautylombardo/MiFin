@@ -150,7 +150,7 @@ The approved schema is defined in `docs/04-DISEÑO-BASE-DE-DATOS.md`.
 
 ## Current State
 
-Phases 1 (project setup), 2 (authentication, user, and personal account), 3 (visual structure and navigation), and 4 (personal account and categories) are complete. Phase 5 (transactions) is in progress: the entity and its table exist, but the API does not use them yet.
+Phases 1 (project setup), 2 (authentication, user, and personal account), 3 (visual structure and navigation), and 4 (personal account and categories) are complete. Phase 5 (transactions) is in progress: the API is ready, and the current balance and the page are missing.
 
 Done:
 
@@ -172,16 +172,17 @@ Done:
 - Categories API. `/api/categories` lists, creates, renames, deactivates, and reactivates categories. A repeated name returns 409 with the existing category, also for simultaneous requests (DEC-019). New users start without categories.
 - Categories page. It lists income and expense categories, and creates, renames, deactivates, and reactivates them. When a new name belongs to an inactive category, it offers to reactivate it.
 - `Transaction` entity and table. The type of a transaction can change (BR-020). Composite foreign keys reject accounts and categories of another user, and categories of another type (DEC-035).
+- Transactions API. `/api/transactions` lists, returns, creates, replaces, and deletes transactions. The list is complete, without pages, and sorted by date and creation, newest first. A category that cannot be used returns the same 400 for every reason. A transaction can keep its inactive category (BR-013).
 
 Not started:
 
 - Current balance (FR-011). It will be calculated when transactions exist (Phase 5).
-- Transaction endpoints.
 - Content of the transactions page. `HomePage` is temporary: it shows the user's email.
 
 Known limitations:
 
 - Two simultaneous registrations with the same email do not duplicate data, but the second may return 500 instead of 409. To be addressed with global error handling.
+- If a transaction is deleted while an update is being saved, the update may return 500 instead of 404. No data is damaged. To be addressed with global error handling.
 - Logout deletes the browser cookie but does not revoke copies of it. Accepted for the MVP.
 - `/me` reads the email from the session. If email editing is added, the session must be refreshed after a change.
 
@@ -189,8 +190,8 @@ Known limitations:
 
 Phase 5, transactions:
 
-1. Create, view, edit, and delete transactions, in the API and the frontend.
-2. Calculate the current balance and show it with the account.
+1. Calculate the current balance and show it with the account.
+2. Create, view, edit, and delete transactions in the frontend.
 
 Add reusable visual components only when a feature needs them.
 

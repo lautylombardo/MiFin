@@ -60,6 +60,20 @@ public class Transaction
     public static bool IsValidDescription(string? description) =>
         description is null || description.Trim().Length <= DescriptionMaxLength;
 
+    /// <summary>
+    /// The category must have the same owner and type (BR-004, BR-010), and be active unless the
+    /// transaction already had it (BR-013).
+    /// </summary>
+    public static bool CanUseCategory(
+        Category? category,
+        string userId,
+        TransactionType type,
+        Guid? currentCategoryId = null) =>
+        category is null
+        || (category.UserId == userId
+            && category.Type == type
+            && (category.IsActive || category.Id == currentCategoryId));
+
     /// <summary>The type can change, but then the category must match the new one (BR-020).</summary>
     public void Update(
         TransactionType type,
@@ -89,7 +103,7 @@ public class Transaction
             throw new ArgumentOutOfRangeException(nameof(amount));
         }
 
-        if (!CanUseCategory(category, type))
+        if (!CanUseCategory(category, UserId, type, CategoryId))
         {
             throw new ArgumentException("The transaction cannot use the category.", nameof(category));
         }
@@ -105,10 +119,4 @@ public class Transaction
         CategoryId = category?.Id;
         Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
     }
-
-    private bool CanUseCategory(Category? category, TransactionType type) =>
-        category is null
-        || (category.UserId == UserId
-            && category.Type == type
-            && (category.IsActive || category.Id == CategoryId));
 }

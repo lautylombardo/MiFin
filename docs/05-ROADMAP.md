@@ -105,13 +105,14 @@ Tareas:
 Tareas:
 
 - [x] Crear la entidad `Transaction` y su migración.
+- [x] Implementar en la API la creación, consulta, modificación y eliminación de movimientos, con sus validaciones y pruebas.
 - [ ] Crear la sección única de movimientos con un listado básico.
 - [ ] Registrar ingresos y gastos con importe y fecha, y con categoría y descripción opcionales.
 - [ ] Implementar los formularios de alta y edición mediante diálogos.
 - [ ] Modificar movimientos.
 - [ ] Eliminar movimientos, con confirmación previa.
 - [ ] Calcular el saldo actual a partir del saldo inicial y los movimientos.
-- [ ] Impedir la asignación de categorías desactivadas o de distinto tipo.
+- [x] Impedir la asignación de categorías desactivadas o de distinto tipo.
 - [ ] Validar importes y datos obligatorios.
 - [ ] Implementar pruebas unitarias y de integración, incluida la propiedad de los datos.
 

@@ -6,10 +6,12 @@ using MiFin.Api.Security;
 using MiFin.Application.Accounts;
 using MiFin.Application.Authentication;
 using MiFin.Application.Categories;
+using MiFin.Application.Transactions;
 using MiFin.Infrastructure.Accounts;
 using MiFin.Infrastructure.Categories;
 using MiFin.Infrastructure.Identity;
 using MiFin.Infrastructure.Persistence;
+using MiFin.Infrastructure.Transactions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -61,6 +63,7 @@ builder.Services.AddCsrfProtection();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<ITransactionService, TransactionService>();
 
 builder.Services.AddValidation();
 
@@ -90,6 +93,7 @@ app.UseCsrfProtection();
 app.MapAuthEndpoints();
 app.MapAccountEndpoints();
 app.MapCategoryEndpoints();
+app.MapTransactionEndpoints();
 
 app.MapGet("/health/database", async (MiFinDbContext dbContext) =>
 {
