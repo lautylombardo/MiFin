@@ -9,6 +9,7 @@ export const apiClient = {
   get: async <T>(path: string): Promise<T> => readBody<T>(await fetch(path)),
   post: <T = void>(path: string, body?: unknown): Promise<T> => write<T>('POST', path, body),
   put: <T = void>(path: string, body?: unknown): Promise<T> => write<T>('PUT', path, body),
+  delete: (path: string): Promise<void> => write<void>('DELETE', path, undefined),
 }
 
 async function write<T>(method: string, path: string, body: unknown): Promise<T> {

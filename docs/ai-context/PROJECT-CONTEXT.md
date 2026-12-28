@@ -1,6 +1,6 @@
 # MiFin — Project Context
 
-**Version:** 1.12
+**Version:** 1.13
 **Last updated:** 2026-12-28
 
 ## Project Summary
@@ -150,7 +150,7 @@ The approved schema is defined in `docs/04-DISEÑO-BASE-DE-DATOS.md`.
 
 ## Current State
 
-Phases 1 (project setup), 2 (authentication, user, and personal account), 3 (visual structure and navigation), and 4 (personal account and categories) are complete. Phase 5 (transactions) is in progress: the API and the current balance are ready, and the transactions page is missing.
+Phases 1 (project setup), 2 (authentication, user, and personal account), 3 (visual structure and navigation), 4 (personal account and categories), and 5 (transactions) are complete. Phase 6 (search and filters) has not started, except for the order of the list.
 
 Done:
 
@@ -167,16 +167,17 @@ Done:
 - Frontend base: Material UI theme, TanStack Query, React Router, and a central API client that sends and renews the CSRF token, with Vitest tests.
 - Authentication in the frontend: registration and login forms, private routes, logout, and session expiration (DEC-041).
 - Main layout in `frontend/src/layout/`: header with the app name and logout, and sidebar navigation that becomes a menu on small screens (DEC-023).
-- Routes for the main sections. The transactions page is a placeholder.
+- Routes for the main sections.
 - Personal account. `GET /api/account` returns the name, the initial balance, and the current balance, which SQL Server calculates on each request (DEC-021, BR-016), and `PUT /api/account/initial-balance` changes the balance. The account page shows both balances, explains that future transactions count, and edits the initial one. The name cannot be changed (FR-009).
 - Categories API. `/api/categories` lists, creates, renames, deactivates, and reactivates categories. A repeated name returns 409 with the existing category, also for simultaneous requests (DEC-019). New users start without categories.
 - Categories page. It lists income and expense categories, and creates, renames, deactivates, and reactivates them. When a new name belongs to an inactive category, it offers to reactivate it.
 - `Transaction` entity and table. The type of a transaction can change (BR-020). Composite foreign keys reject accounts and categories of another user, and categories of another type (DEC-035).
 - Transactions API. `/api/transactions` lists, returns, creates, replaces, and deletes transactions. The list is complete, without pages, and sorted by date and creation, newest first. A category that cannot be used returns the same 400 for every reason. A transaction can keep its inactive category (BR-013).
+- Transactions page. A single list, sorted in the browser by date or signed amount, with one dialog to create and edit, and a confirmation to delete. There is no detail view (FR-021, DEC-024). Every change refreshes the list and the account balance.
 
 Not started:
 
-- Content of the transactions page. `HomePage` is temporary: it shows the user's email.
+- Dashboard. `HomePage` is temporary: it shows the user's email.
 
 Known limitations:
 
@@ -187,10 +188,10 @@ Known limitations:
 
 ## Next Milestone
 
-Phase 5, transactions:
+Phase 6, search and filters:
 
-1. List the transactions, in one card per day.
-2. Create, edit, and delete transactions with dialogs.
+1. Filter the transactions by date range, category, and type.
+2. Search by description only (DEC-037).
 
 Add reusable visual components only when a feature needs them.
 

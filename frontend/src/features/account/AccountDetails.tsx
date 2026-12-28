@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { LoadErrorAlert } from '../../components/LoadErrorAlert.tsx'
 import { LoadingIndicator } from '../../components/LoadingIndicator.tsx'
 import { InitialBalanceForm } from './InitialBalanceForm.tsx'
-import { formatMoney } from './money.ts'
+import { formatMoney } from '../../utils/money.ts'
 import { useAccount } from './useAccount.ts'
 
 export function AccountDetails() {

@@ -14,6 +14,15 @@ interface FakeCategory {
   isActive: boolean
 }
 
+interface FakeTransaction {
+  id: string
+  type: string
+  amount: number
+  transactionDate: string
+  category: { id: string; name: string } | null
+  description: string | null
+}
+
 interface FakeUser {
   id: string
   email: string
@@ -26,6 +35,7 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
   let user = initialUser
   let account = { name: 'Cuenta personal', initialBalance: 1500.5, currentBalance: 2300.25 }
   let categories: FakeCategory[] = []
+  let transactions: FakeTransaction[] = []
   let failure: (() => Response) | undefined
   const overrides = new Map<string, () => Response | Promise<Response>>()
 
@@ -71,6 +81,29 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
     )
   }
 
+  const writeTransaction = ({ method, path, body }: ReceivedRequest) => {
+    const id = path.split('/')[3]
+    if (method === 'DELETE') {
+      transactions = transactions.filter((other) => other.id !== id)
+      return new Response(null, { status: 204 })
+    }
+
+    const { categoryId, ...data } = body as Omit<FakeTransaction, 'id' | 'category'> & {
+      categoryId: string | null
+    }
+    const category = categories.find((other) => other.id === categoryId) ?? null
+    const saved = {
+      ...data,
+      id: id ?? `new-${transactions.length}`,
+      category: category && { id: category.id, name: category.name },
+    }
+
+    transactions = [saved, ...transactions.filter((other) => other.id !== id)].sort((a, b) =>
+      b.transactionDate.localeCompare(a.transactionDate),
+    )
+    return json(id ? 200 : 201, saved)
+  }
+
   const handle = (request: ReceivedRequest): Response | Promise<Response> => {
     if (failure) {
       return failure()
@@ -92,6 +125,10 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
       return json(200, categories)
     }
 
+    if (request.method === 'GET' && request.path === '/api/transactions' && user) {
+      return json(200, transactions)
+    }
+
     if (request.method === 'GET') {
       return user ? json(200, { ownerId: user.id }) : new Response(null, { status: 401 })
     }
@@ -107,6 +144,10 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
 
     if (request.path.startsWith('/api/categories')) {
       return writeCategory(request.path, request.body)
+    }
+
+    if (request.path.startsWith('/api/transactions')) {
+      return writeTransaction(request)
     }
 
     switch (request.path) {
@@ -150,6 +191,10 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
     },
     setCategories: (newCategories: FakeCategory[]) => {
       categories = newCategories
+    },
+    /** They must be sorted, like the real API returns them. */
+    setTransactions: (newTransactions: FakeTransaction[]) => {
+      transactions = newTransactions
     },
     switchUser: (newUser: FakeUser) => {
       session++

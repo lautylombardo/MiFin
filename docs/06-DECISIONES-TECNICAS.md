@@ -1,8 +1,8 @@
 # MiFin — Decisiones Técnicas
 
 **Estado:** En desarrollo
-**Versión:** 1.6
-**Última actualización:** 2026-12-23
+**Versión:** 1.7
+**Última actualización:** 2026-12-28
 
 ## 1. Objetivo
 
@@ -274,6 +274,10 @@ Se evaluaron un header y un sidebar, y se eligió combinarlos:
 La creación y edición de movimientos se realizará inicialmente mediante diálogos desde la pantalla de movimientos.
 
 No se crearán pantallas independientes para estas operaciones durante el MVP.
+
+Tampoco habrá una vista de detalle: la lista y el diálogo de edición ya muestran todos los datos que carga el usuario. Se reconsiderará si se agregan datos que no entren en la lista.
+
+Los movimientos se muestran en una única lista con un selector de orden, en lugar de una grilla, porque funciona igual en pantallas grandes y pequeñas.
 
 **DEC-025 — Comunicación con la API**
 

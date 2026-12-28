@@ -1,8 +1,8 @@
 # Arquitectura del proyecto — mifin
 
 **Estado:** En desarrollo
-**Versión:** 1.5
-**Última actualización:** 2026-12-23
+**Versión:** 1.6
+**Última actualización:** 2026-12-28
 
 ## 1. Visión general
 
@@ -252,6 +252,7 @@ Las secciones son Inicio (`/`), Movimientos (`/movimientos`), Categorías (`/cat
 - `components/`: componentes visuales reutilizables.
 - `features/`: funcionalidades, con sus llamadas a la API y sus hooks.
 - `pages/`: páginas asociadas a las rutas.
+- `utils/`: funciones compartidas, como el formato y la validación de importes y fechas.
 
 ### Gestión de datos y formularios
 
@@ -261,7 +262,7 @@ Las secciones son Inicio (`/`), Movimientos (`/movimientos`), Categorías (`/cat
 - Material UI: componentes visuales.
 - Recharts: visualizaciones del dashboard.
 
-La sección de movimientos reunirá ingresos y gastos en una única pantalla. El alta, la edición y la consulta del detalle comenzarán mediante diálogos, evitando crear pantallas independientes sin necesidad.
+La sección de movimientos reúne ingresos y gastos en una única lista, que se ordena en el navegador porque la API la devuelve completa. El alta y la edición se realizan mediante el mismo diálogo, que también permite consultar todos los datos (DEC-024).
 
 ## 9. Estrategia de desarrollo
 

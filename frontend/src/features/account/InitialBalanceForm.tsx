@@ -9,7 +9,7 @@ import { CONNECTION_ERROR_MESSAGE } from '../../api/errorMessages.ts'
 import { ConfirmDialog } from '../../components/ConfirmDialog.tsx'
 import { FormTextField } from '../../components/FormTextField.tsx'
 import { initialBalanceSchema } from './initialBalanceSchema.ts'
-import { formatMoney, formatMoneyInput } from './money.ts'
+import { formatMoney, formatMoneyInput } from '../../utils/money.ts'
 import { useUpdateInitialBalance } from './useAccount.ts'
 
 const FIELD_ID = 'initial-balance'

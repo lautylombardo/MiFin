@@ -14,6 +14,7 @@ En desarrollo. Todavía no hay una versión utilizable.
 | Autenticación, usuario y cuenta personal (fase 2) | Completada |
 | Interfaz web (fase 3) | Completada |
 | Cuenta personal y categorías (fase 4) | Completada |
+| Registro y administración de movimientos (fase 5) | Completada |
 
 Funcionalidad disponible en la API:
 
@@ -26,7 +27,7 @@ Funcionalidad disponible en la API:
 - **Categorías** (`/api/categories`): permite crear, consultar, renombrar, desactivar y reactivar categorías de ingresos y gastos. Requiere una sesión iniciada.
 - **Movimientos** (`/api/transactions`): permite crear, consultar, modificar y eliminar ingresos y gastos. Requiere una sesión iniciada.
 
-Estas funciones también están disponibles en la interfaz web, excepto los movimientos: su sección todavía no tiene contenido. El próximo objetivo es crear esa pantalla.
+Estas funciones también están disponibles en la interfaz web. El próximo objetivo es incorporar la búsqueda y los filtros de movimientos.
 
 El plan completo está en el [roadmap](docs/05-ROADMAP.md).
 

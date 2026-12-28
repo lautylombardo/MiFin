@@ -1,13 +1,11 @@
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
-import FormControlLabel from '@mui/material/FormControlLabel'
-import Radio from '@mui/material/Radio'
-import RadioGroup from '@mui/material/RadioGroup'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { CONNECTION_ERROR_MESSAGE } from '../../api/errorMessages.ts'
 import { BaseDialog } from '../../components/BaseDialog.tsx'
 import { FormTextField } from '../../components/FormTextField.tsx'
+import { TransactionTypeField } from '../../components/TransactionTypeField.tsx'
 import { getInactiveConflict, isNameTaken, type Category } from './categoryApi.ts'
 import { categorySchema } from './categorySchema.ts'
 import { useCreateCategory, useRenameCategory, useSetCategoryActive } from './useCategories.ts'
@@ -97,19 +95,13 @@ export function CategoryFormDialog({ category, onClose }: CategoryFormDialogProp
           name="type"
           control={control}
           render={({ field }) => (
-            <RadioGroup
-              row
-              aria-label="Tipo"
+            <TransactionTypeField
               {...field}
               onChange={(event) => {
                 field.onChange(event)
                 clearErrors('name')
               }}
-              sx={{ justifyContent: 'center' }}
-            >
-              <FormControlLabel value="Expense" control={<Radio />} label="Gasto" />
-              <FormControlLabel value="Income" control={<Radio />} label="Ingreso" />
-            </RadioGroup>
+            />
           )}
         />
       )}

@@ -1,8 +1,8 @@
 # Requisitos del proyecto — mifin
 
 **Estado:** Alcance del MVP confirmado
-**Versión:** 1.3
-**Última actualización:** 2026-12-23
+**Versión:** 1.4
+**Última actualización:** 2026-12-28
 
 ## 1. Objetivo
 
@@ -65,7 +65,7 @@ La autenticación se implementará utilizando ASP.NET Core Identity. La verifica
 - **FR-018:** Cada movimiento debe registrar importe, fecha (sin hora), tipo y descripción opcional. La fecha debe poder seleccionarse al registrar o editar el movimiento.
 - **FR-019:** El usuario debe poder consultar sus movimientos en una única sección.
 - **FR-020:** El usuario debe poder ordenar los movimientos y filtrarlos por rango de fechas, categoría y tipo (ingreso o gasto).
-- **FR-021:** El usuario debe poder consultar el detalle de un movimiento.
+- **FR-021:** El usuario debe poder consultar todos los datos de un movimiento. En el MVP se muestran en la lista y en el diálogo de edición, sin una vista de detalle.
 - **FR-022:** El usuario debe poder editar y eliminar sus movimientos.
 - **FR-028:** El sistema debe solicitar confirmación antes de eliminar un movimiento.
 - **FR-031:** El usuario debe poder buscar movimientos por texto, exclusivamente sobre su descripción.

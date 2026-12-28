@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getAccount, updateInitialBalance } from './accountApi.ts'
 
-const accountKey = ['account'] as const
+export const accountKey = ['account'] as const
 
 export const useAccount = () => useQuery({ queryKey: accountKey, queryFn: getAccount })
 

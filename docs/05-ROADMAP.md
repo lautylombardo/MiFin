@@ -1,7 +1,7 @@
 # MiFin — Development Roadmap
 
 **Estado:** En desarrollo
-**Versión:** 1.8
+**Versión:** 1.9
 **Última actualización:** 2026-12-28
 
 ## Objetivo
@@ -100,22 +100,24 @@ Tareas:
 
 ## Fase 5 — Registro y administración de movimientos
 
+**Estado:** Completada
+
 **Objetivo:** implementar la funcionalidad principal de MiFin.
 
 Tareas:
 
 - [x] Crear la entidad `Transaction` y su migración.
 - [x] Implementar en la API la creación, consulta, modificación y eliminación de movimientos, con sus validaciones y pruebas.
-- [ ] Crear la sección única de movimientos con un listado básico.
-- [ ] Registrar ingresos y gastos con importe y fecha, y con categoría y descripción opcionales.
-- [ ] Implementar los formularios de alta y edición mediante diálogos.
-- [ ] Modificar movimientos.
-- [ ] Eliminar movimientos, con confirmación previa.
+- [x] Crear la sección única de movimientos con un listado básico.
+- [x] Registrar ingresos y gastos con importe y fecha, y con categoría y descripción opcionales.
+- [x] Implementar los formularios de alta y edición mediante diálogos.
+- [x] Modificar movimientos.
+- [x] Eliminar movimientos, con confirmación previa.
 - [x] Calcular el saldo actual en la API, a partir del saldo inicial y los movimientos.
 - [x] Mostrar el saldo actual en la pantalla de la cuenta.
 - [x] Impedir la asignación de categorías desactivadas o de distinto tipo.
-- [ ] Validar importes y datos obligatorios.
-- [ ] Implementar pruebas unitarias y de integración, incluida la propiedad de los datos.
+- [x] Validar importes y datos obligatorios.
+- [x] Implementar pruebas unitarias y de integración, incluida la propiedad de los datos.
 
 **Resultado esperado:** el usuario puede registrar y administrar sus movimientos financieros desde una única sección.
 
@@ -125,12 +127,11 @@ Tareas:
 
 Tareas:
 
-- Ampliar el listado a una grilla con tipo, importe, categoría y fecha.
-- Permitir ordenar los movimientos.
-- Implementar filtros por rango de fechas, categoría y tipo.
-- Implementar búsqueda por descripción.
-- Permitir consultar el detalle de un movimiento.
-- Gestionar estados de carga, errores y resultados vacíos.
+- [x] Mostrar en el listado el tipo, el importe, la categoría y la fecha.
+- [x] Permitir ordenar los movimientos.
+- [ ] Implementar filtros por rango de fechas, categoría y tipo.
+- [ ] Implementar búsqueda por descripción.
+- [ ] Gestionar estados de carga, errores y resultados vacíos.
 
 **Resultado esperado:** historial de movimientos funcional y fácil de consultar.
 
