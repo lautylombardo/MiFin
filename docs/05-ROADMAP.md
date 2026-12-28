@@ -1,8 +1,8 @@
 # MiFin — Development Roadmap
 
 **Estado:** En desarrollo
-**Versión:** 1.7
-**Última actualización:** 2026-12-23
+**Versión:** 1.8
+**Última actualización:** 2026-12-28
 
 ## Objetivo
 
@@ -104,15 +104,16 @@ Tareas:
 
 Tareas:
 
-- Crear la sección única de movimientos con un listado básico.
-- Registrar ingresos y gastos con importe y fecha, y con categoría y descripción opcionales.
-- Implementar los formularios de alta y edición mediante diálogos.
-- Modificar movimientos.
-- Eliminar movimientos, con confirmación previa.
-- Calcular el saldo actual a partir del saldo inicial y los movimientos.
-- Impedir la asignación de categorías desactivadas o de distinto tipo.
-- Validar importes y datos obligatorios.
-- Implementar pruebas unitarias y de integración, incluida la propiedad de los datos.
+- [x] Crear la entidad `Transaction` y su migración.
+- [ ] Crear la sección única de movimientos con un listado básico.
+- [ ] Registrar ingresos y gastos con importe y fecha, y con categoría y descripción opcionales.
+- [ ] Implementar los formularios de alta y edición mediante diálogos.
+- [ ] Modificar movimientos.
+- [ ] Eliminar movimientos, con confirmación previa.
+- [ ] Calcular el saldo actual a partir del saldo inicial y los movimientos.
+- [ ] Impedir la asignación de categorías desactivadas o de distinto tipo.
+- [ ] Validar importes y datos obligatorios.
+- [ ] Implementar pruebas unitarias y de integración, incluida la propiedad de los datos.
 
 **Resultado esperado:** el usuario puede registrar y administrar sus movimientos financieros desde una única sección.
 

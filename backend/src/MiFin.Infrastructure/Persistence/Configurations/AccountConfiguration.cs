@@ -12,7 +12,7 @@ public class AccountConfiguration : IEntityTypeConfiguration<Account>
         builder.Property(account => account.Name).HasMaxLength(Account.NameMaxLength);
         builder.Property(account => account.InitialBalance).HasPrecision(18, 2);
 
-        // Target of the composite foreign key that transactions will use (DEC-035).
+        // Target of the composite foreign key that transactions use (DEC-035).
         builder.HasAlternateKey(account => new { account.Id, account.UserId });
 
         // One account per user (DEC-017).

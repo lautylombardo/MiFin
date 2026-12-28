@@ -1,6 +1,6 @@
 # MiFin — Project Context
 
-**Version:** 1.11
+**Version:** 1.12
 **Last updated:** 2026-12-28
 
 ## Project Summary
@@ -150,12 +150,12 @@ The approved schema is defined in `docs/04-DISEÑO-BASE-DE-DATOS.md`.
 
 ## Current State
 
-Phases 1 (project setup), 2 (authentication, user, and personal account), 3 (visual structure and navigation), and 4 (personal account and categories) are complete. Phase 5 (transactions) has not started.
+Phases 1 (project setup), 2 (authentication, user, and personal account), 3 (visual structure and navigation), and 4 (personal account and categories) are complete. Phase 5 (transactions) is in progress: the entity and its table exist, but the API does not use them yet.
 
 Done:
 
 - ASP.NET Core Identity configured with cookie authentication.
-- `InitialIdentity`, `AddAccounts`, and `AddCategories` migrations created and applied to the development database.
+- `InitialIdentity`, `AddAccounts`, `AddCategories`, and `AddTransactions` migrations created and applied to the development database.
 - Registration. `POST /api/auth/register` creates the user and their personal account in one database transaction, and issues the session cookie only after it commits. Every user has an account (BR-011), including those registered before accounts existed.
 - Login. `POST /api/auth/login` locks the user for 5 minutes after 5 failed attempts, and returns the same 401 for every rejected login (DEC-038).
 - Current user. `GET /api/auth/me` requires a session and returns the id and email from the session claims.
@@ -171,11 +171,12 @@ Done:
 - Personal account. `GET /api/account` returns the name and initial balance, and `PUT /api/account/initial-balance` changes the balance. The account page shows and edits it. The name cannot be changed (FR-009).
 - Categories API. `/api/categories` lists, creates, renames, deactivates, and reactivates categories. A repeated name returns 409 with the existing category, also for simultaneous requests (DEC-019). New users start without categories.
 - Categories page. It lists income and expense categories, and creates, renames, deactivates, and reactivates them. When a new name belongs to an inactive category, it offers to reactivate it.
+- `Transaction` entity and table. The type of a transaction can change (BR-020). Composite foreign keys reject accounts and categories of another user, and categories of another type (DEC-035).
 
 Not started:
 
 - Current balance (FR-011). It will be calculated when transactions exist (Phase 5).
-- `Transaction` entity.
+- Transaction endpoints.
 - Content of the transactions page. `HomePage` is temporary: it shows the user's email.
 
 Known limitations:
@@ -188,9 +189,8 @@ Known limitations:
 
 Phase 5, transactions:
 
-1. Create the `Transaction` entity and its migration, with the composite foreign keys (DEC-035).
-2. Create, view, edit, and delete transactions, in the API and the frontend.
-3. Calculate the current balance and show it with the account.
+1. Create, view, edit, and delete transactions, in the API and the frontend.
+2. Calculate the current balance and show it with the account.
 
 Add reusable visual components only when a feature needs them.
 

@@ -16,7 +16,7 @@ public class CategoryConfiguration : IEntityTypeConfiguration<Category>
 
         builder.Property(category => category.Name).HasMaxLength(Category.NameMaxLength);
 
-        // Target of the composite foreign key that transactions will use (DEC-035).
+        // Target of the composite foreign key that transactions use (DEC-035).
         builder.HasAlternateKey(category => new { category.Id, category.UserId, category.Type });
 
         // Unique names per user and type, including inactive categories (BR-018).

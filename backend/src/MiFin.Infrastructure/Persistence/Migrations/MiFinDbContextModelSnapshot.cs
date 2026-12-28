@@ -49,8 +49,6 @@ namespace MiFin.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasAlternateKey("Id", "UserId");
-
                     b.HasIndex("UserId")
                         .IsUnique();
 
@@ -86,14 +84,65 @@ namespace MiFin.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasAlternateKey("Id", "UserId", "Type");
-
                     b.HasIndex("UserId", "Type", "Name")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("IX_Categories_UserId_Type_Name");
 
                     b.ToTable("Categories", t =>
                         {
                             t.HasCheckConstraint("CK_Categories_Type", "[Type] IN (1, 2)");
+                        });
+                });
+
+            modelBuilder.Entity("MiFin.Domain.Transactions.Transaction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid?>("CategoryId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<DateOnly>("TransactionDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId", "UserId");
+
+                    b.HasIndex("CategoryId", "UserId", "Type");
+
+                    b.HasIndex("UserId", "TransactionDate", "CreatedAt");
+
+                    b.ToTable("Transactions", t =>
+                        {
+                            t.HasCheckConstraint("CK_Transactions_Amount", "[Amount] > 0");
+
+                            t.HasCheckConstraint("CK_Transactions_Type", "[Type] IN (1, 2)");
                         });
                 });
 
@@ -314,6 +363,22 @@ namespace MiFin.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("MiFin.Domain.Transactions.Transaction", b =>
+                {
+                    b.HasOne("MiFin.Domain.Accounts.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId", "UserId")
+                        .HasPrincipalKey("Id", "UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("MiFin.Domain.Categories.Category", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId", "UserId", "Type")
+                        .HasPrincipalKey("Id", "UserId", "Type")
+                        .OnDelete(DeleteBehavior.NoAction);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

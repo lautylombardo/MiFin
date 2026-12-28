@@ -1,7 +1,7 @@
 # MiFin — Diseño de Base de Datos
 
 **Estado:** Aprobado
-**Versión:** 1.4
+**Versión:** 1.5
 **Última actualización:** 2026-12-28
 
 ## 1. Introducción
@@ -196,7 +196,7 @@ Los movimientos se eliminan físicamente, previa confirmación en la interfaz (F
 - `InitialIdentity`: tablas de Identity. Aplicada.
 - `AddAccounts`: tabla `Accounts` y creación de la cuenta de los usuarios ya registrados. Aplicada.
 - `AddCategories`: tabla `Categories`. Aplicada.
-- La tabla `Transactions` se incorporará junto con la funcionalidad que la necesite.
+- `AddTransactions`: tabla `Transactions`, con sus claves foráneas compuestas. Aplicada.
 - Antes de aplicar cada migración nueva se verificará que las migraciones anteriores permanezcan intactas y que la migración no vuelva a crear ni modifique las tablas de Identity.
 
 ## 8. Evolución futura
