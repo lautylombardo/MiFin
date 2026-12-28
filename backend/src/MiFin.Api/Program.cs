@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MiFin.Api.Endpoints;
 using MiFin.Api.Security;
+using MiFin.Application.Accounts;
 using MiFin.Application.Authentication;
+using MiFin.Infrastructure.Accounts;
 using MiFin.Infrastructure.Identity;
 using MiFin.Infrastructure.Persistence;
 
@@ -54,6 +56,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddCsrfProtection();
 
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IAccountService, AccountService>();
 
 builder.Services.AddValidation();
 
@@ -78,6 +81,7 @@ app.UseAuthorization();
 app.UseCsrfProtection();
 
 app.MapAuthEndpoints();
+app.MapAccountEndpoints();
 
 app.MapGet("/health/database", async (MiFinDbContext dbContext) =>
 {

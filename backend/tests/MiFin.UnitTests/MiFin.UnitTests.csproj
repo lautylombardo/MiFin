@@ -18,4 +18,8 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\MiFin.Domain\MiFin.Domain.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -1,8 +1,8 @@
 # MiFin — Diseño de Base de Datos
 
 **Estado:** Aprobado
-**Versión:** 1.2
-**Última actualización:** 2026-12-23
+**Versión:** 1.3
+**Última actualización:** 2026-12-28
 
 ## 1. Introducción
 
@@ -158,6 +158,7 @@ Identity guarda el usuario por su cuenta, por lo que se requiere una transacció
 
 - Los importes se representan con `decimal` en C# y `decimal(18,2)` en SQL Server.
 - El backend rechaza importes con más de dos decimales, para evitar redondeos silenciosos.
+- El saldo inicial admite valores entre −999.999.999.999,99 y 999.999.999.999,99. Es un rango menor que el de la columna, para que el frontend pueda representarlo sin perder centavos.
 - El saldo actual no se almacena. Se calcula siempre así:
 
 > Saldo actual = saldo inicial + ingresos − gastos
