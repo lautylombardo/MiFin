@@ -21,12 +21,12 @@ Funcionalidad disponible en la API:
 - **Inicio de sesión** (`POST /api/auth/login`): bloquea al usuario durante 5 minutos después de 5 intentos fallidos.
 - **Usuario actual** (`GET /api/auth/me`): devuelve el id y el email. Requiere una sesión iniciada.
 - **Cierre de sesión** (`POST /api/auth/logout`): elimina la cookie de sesión.
-- **Cuenta personal** (`GET /api/account`): devuelve el nombre y el saldo inicial. Requiere una sesión iniciada.
+- **Cuenta personal** (`GET /api/account`): devuelve el nombre, el saldo inicial y el saldo actual. Requiere una sesión iniciada.
 - **Saldo inicial** (`PUT /api/account/initial-balance`): modifica el saldo inicial, que puede ser negativo. Requiere una sesión iniciada.
 - **Categorías** (`/api/categories`): permite crear, consultar, renombrar, desactivar y reactivar categorías de ingresos y gastos. Requiere una sesión iniciada.
 - **Movimientos** (`/api/transactions`): permite crear, consultar, modificar y eliminar ingresos y gastos. Requiere una sesión iniciada.
 
-Estas funciones también están disponibles en la interfaz web, excepto los movimientos: su sección todavía no tiene contenido. Los próximos objetivos son calcular el saldo actual y crear esa pantalla.
+Estas funciones también están disponibles en la interfaz web, excepto el saldo actual y los movimientos, cuya sección todavía no tiene contenido. El próximo objetivo es incorporarlos.
 
 El plan completo está en el [roadmap](docs/05-ROADMAP.md).
 

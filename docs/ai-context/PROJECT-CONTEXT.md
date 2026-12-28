@@ -150,7 +150,7 @@ The approved schema is defined in `docs/04-DISEÑO-BASE-DE-DATOS.md`.
 
 ## Current State
 
-Phases 1 (project setup), 2 (authentication, user, and personal account), 3 (visual structure and navigation), and 4 (personal account and categories) are complete. Phase 5 (transactions) is in progress: the API is ready, and the current balance and the page are missing.
+Phases 1 (project setup), 2 (authentication, user, and personal account), 3 (visual structure and navigation), and 4 (personal account and categories) are complete. Phase 5 (transactions) is in progress: the API is ready, and the frontend is missing.
 
 Done:
 
@@ -168,7 +168,7 @@ Done:
 - Authentication in the frontend: registration and login forms, private routes, logout, and session expiration (DEC-041).
 - Main layout in `frontend/src/layout/`: header with the app name and logout, and sidebar navigation that becomes a menu on small screens (DEC-023).
 - Routes for the main sections. The transactions page is a placeholder.
-- Personal account. `GET /api/account` returns the name and initial balance, and `PUT /api/account/initial-balance` changes the balance. The account page shows and edits it. The name cannot be changed (FR-009).
+- Personal account. `GET /api/account` returns the name, the initial balance, and the current balance, which SQL Server calculates on each request (DEC-021, BR-016), and `PUT /api/account/initial-balance` changes the balance. The account page shows and edits it. The name cannot be changed (FR-009).
 - Categories API. `/api/categories` lists, creates, renames, deactivates, and reactivates categories. A repeated name returns 409 with the existing category, also for simultaneous requests (DEC-019). New users start without categories.
 - Categories page. It lists income and expense categories, and creates, renames, deactivates, and reactivates them. When a new name belongs to an inactive category, it offers to reactivate it.
 - `Transaction` entity and table. The type of a transaction can change (BR-020). Composite foreign keys reject accounts and categories of another user, and categories of another type (DEC-035).
@@ -176,7 +176,7 @@ Done:
 
 Not started:
 
-- Current balance (FR-011). It will be calculated when transactions exist (Phase 5).
+- Current balance on the account page (FR-011). It must explain that future transactions count.
 - Content of the transactions page. `HomePage` is temporary: it shows the user's email.
 
 Known limitations:
@@ -190,7 +190,7 @@ Known limitations:
 
 Phase 5, transactions:
 
-1. Calculate the current balance and show it with the account.
+1. Show the current balance on the account page.
 2. Create, view, edit, and delete transactions in the frontend.
 
 Add reusable visual components only when a feature needs them.

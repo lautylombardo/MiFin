@@ -1,31 +1,39 @@
 using Microsoft.EntityFrameworkCore;
 using MiFin.Application.Accounts;
-using MiFin.Domain.Accounts;
+using MiFin.Domain.Transactions;
 using MiFin.Infrastructure.Persistence;
 
 namespace MiFin.Infrastructure.Accounts;
 
 public class AccountService(MiFinDbContext dbContext) : IAccountService
 {
-    public async Task<AccountResponse> GetAsync(string userId, CancellationToken cancellationToken) =>
-        ToResponse(await FindAsync(userId, cancellationToken));
+    /// <summary>The current balance includes every transaction, also future ones (BR-016).</summary>
+    public Task<AccountResponse> GetAsync(string userId, CancellationToken cancellationToken) =>
+        dbContext.Accounts
+            .Where(account => account.UserId == userId)
+            .Select(account => new AccountResponse(
+                account.Name,
+                account.InitialBalance,
+                account.InitialBalance + dbContext.Transactions
+                    .Where(transaction =>
+                        transaction.AccountId == account.Id && transaction.UserId == account.UserId)
+                    .Sum(transaction => transaction.Type == TransactionType.Income
+                        ? transaction.Amount
+                        : -transaction.Amount)))
+            .SingleAsync(cancellationToken);
 
     public async Task<AccountResponse> UpdateInitialBalanceAsync(
         string userId,
         decimal initialBalance,
         CancellationToken cancellationToken)
     {
-        var account = await FindAsync(userId, cancellationToken);
+        var account = await dbContext.Accounts.SingleAsync(
+            account => account.UserId == userId,
+            cancellationToken);
 
         account.UpdateInitialBalance(initialBalance);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return ToResponse(account);
+        return await GetAsync(userId, cancellationToken);
     }
-
-    private Task<Account> FindAsync(string userId, CancellationToken cancellationToken) =>
-        dbContext.Accounts.SingleAsync(account => account.UserId == userId, cancellationToken);
-
-    private static AccountResponse ToResponse(Account account) =>
-        new(account.Name, account.InitialBalance);
 }

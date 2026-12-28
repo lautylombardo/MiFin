@@ -22,9 +22,12 @@ public class AccountTests(MiFinApiFactory factory) : IClassFixture<MiFinApiFacto
 
         var body = await client.GetFromJsonAsync<JsonElement>(Url);
 
-        Assert.Equal(["name", "initialBalance"], body.EnumerateObject().Select(property => property.Name));
+        Assert.Equal(
+            ["name", "initialBalance", "currentBalance"],
+            body.EnumerateObject().Select(property => property.Name));
         Assert.Equal("Cuenta personal", body.GetProperty("name").GetString());
         Assert.Equal(0m, body.GetProperty("initialBalance").GetDecimal());
+        Assert.Equal(0m, body.GetProperty("currentBalance").GetDecimal());
     }
 
     [Fact]
@@ -35,7 +38,7 @@ public class AccountTests(MiFinApiFactory factory) : IClassFixture<MiFinApiFacto
 
         var response = await client.PutAsJsonAsync(InitialBalanceUrl, new { initialBalance = -1234.56m });
 
-        var expected = new AccountResponse("Cuenta personal", -1234.56m);
+        var expected = new AccountResponse("Cuenta personal", -1234.56m, -1234.56m);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(expected, await response.Content.ReadFromJsonAsync<AccountResponse>());
         Assert.Equal(expected, await client.GetFromJsonAsync<AccountResponse>(Url));
@@ -59,7 +62,7 @@ public class AccountTests(MiFinApiFactory factory) : IClassFixture<MiFinApiFacto
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(
-            new AccountResponse("Cuenta personal", 10m),
+            new AccountResponse("Cuenta personal", 10m, 10m),
             await client.GetFromJsonAsync<AccountResponse>(Url));
         Assert.Equal(0m, (await otherClient.GetFromJsonAsync<AccountResponse>(Url))!.InitialBalance);
     }

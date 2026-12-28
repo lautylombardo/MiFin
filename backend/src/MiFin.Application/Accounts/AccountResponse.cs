@@ -1,3 +1,4 @@
 namespace MiFin.Application.Accounts;
 
-public record AccountResponse(string Name, decimal InitialBalance);
+/// <param name="CurrentBalance">Calculated on each request, never stored (DEC-021).</param>
+public record AccountResponse(string Name, decimal InitialBalance, decimal CurrentBalance);
