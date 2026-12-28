@@ -7,6 +7,13 @@ interface ReceivedRequest {
   body: unknown
 }
 
+interface FakeCategory {
+  id: string
+  name: string
+  type: string
+  isActive: boolean
+}
+
 interface FakeUser {
   id: string
   email: string
@@ -18,6 +25,7 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
   let session = 0
   let user = initialUser
   let account = { name: 'Cuenta personal', initialBalance: 1500.5 }
+  let categories: FakeCategory[] = []
   let failure: (() => Response) | undefined
   const overrides = new Map<string, () => Response | Promise<Response>>()
 
@@ -27,6 +35,40 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
   const changeSession = (email: string | null) => {
     session++
     user = email ? { id: '1', email } : null
+  }
+
+  const saveCategory = (category: FakeCategory, status = 200) => {
+    const existing = categories.find(
+      ({ id, name, type }) =>
+        id !== category.id &&
+        type === category.type &&
+        name.toLowerCase() === category.name.toLowerCase(),
+    )
+    if (existing) {
+      return json(409, { code: 'category_name_taken', existingCategory: existing })
+    }
+
+    categories = [...categories.filter(({ id }) => id !== category.id), category]
+    return json(status, category)
+  }
+
+  const writeCategory = (path: string, body: unknown) => {
+    const [id, action] = path.split('/').slice(3)
+    if (!id) {
+      const data = body as Pick<FakeCategory, 'name' | 'type'>
+      return saveCategory({ ...data, id: `new-${categories.length}`, isActive: true }, 201)
+    }
+
+    const category = categories.find((other) => other.id === id)
+    if (!category) {
+      return new Response(null, { status: 404 })
+    }
+
+    return saveCategory(
+      action === 'name'
+        ? { ...category, name: (body as { name: string }).name }
+        : { ...category, isActive: action === 'reactivate' },
+    )
   }
 
   const handle = (request: ReceivedRequest): Response | Promise<Response> => {
@@ -46,6 +88,10 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
       return json(200, account)
     }
 
+    if (request.method === 'GET' && request.path === '/api/categories' && user) {
+      return json(200, categories)
+    }
+
     if (request.method === 'GET') {
       return user ? json(200, { ownerId: user.id }) : new Response(null, { status: 401 })
     }
@@ -57,6 +103,10 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
     const override = overrides.get(request.path)
     if (override) {
       return override()
+    }
+
+    if (request.path.startsWith('/api/categories')) {
+      return writeCategory(request.path, request.body)
     }
 
     switch (request.path) {
@@ -94,6 +144,9 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
     /** The session continues, but the tokens already issued are no longer valid. */
     expireToken: () => {
       session++
+    },
+    setCategories: (newCategories: FakeCategory[]) => {
+      categories = newCategories
     },
     switchUser: (newUser: FakeUser) => {
       session++

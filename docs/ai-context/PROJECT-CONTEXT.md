@@ -1,6 +1,6 @@
 # MiFin — Project Context
 
-**Version:** 1.10
+**Version:** 1.11
 **Last updated:** 2026-12-28
 
 ## Project Summary
@@ -150,7 +150,7 @@ The approved schema is defined in `docs/04-DISEÑO-BASE-DE-DATOS.md`.
 
 ## Current State
 
-Phases 1 (project setup), 2 (authentication, user, and personal account), and 3 (visual structure and navigation) are complete. Phase 4 (personal account and categories) is in progress.
+Phases 1 (project setup), 2 (authentication, user, and personal account), 3 (visual structure and navigation), and 4 (personal account and categories) are complete. Phase 5 (transactions) has not started.
 
 Done:
 
@@ -167,16 +167,16 @@ Done:
 - Frontend base: Material UI theme, TanStack Query, React Router, and a central API client that sends and renews the CSRF token, with Vitest tests.
 - Authentication in the frontend: registration and login forms, private routes, logout, and session expiration (DEC-041).
 - Main layout in `frontend/src/layout/`: header with the app name and logout, and sidebar navigation that becomes a menu on small screens (DEC-023).
-- Routes for the main sections. The transactions and categories pages are placeholders.
+- Routes for the main sections. The transactions page is a placeholder.
 - Personal account. `GET /api/account` returns the name and initial balance, and `PUT /api/account/initial-balance` changes the balance. The account page shows and edits it. The name cannot be changed (FR-009).
 - Categories API. `/api/categories` lists, creates, renames, deactivates, and reactivates categories. A repeated name returns 409 with the existing category, also for simultaneous requests (DEC-019). New users start without categories.
+- Categories page. It lists income and expense categories, and creates, renames, deactivates, and reactivates them. When a new name belongs to an inactive category, it offers to reactivate it.
 
 Not started:
 
 - Current balance (FR-011). It will be calculated when transactions exist (Phase 5).
 - `Transaction` entity.
-- Categories page.
-- Content of the transactions and categories pages. `HomePage` is temporary: it shows the user's email.
+- Content of the transactions page. `HomePage` is temporary: it shows the user's email.
 
 Known limitations:
 
@@ -186,9 +186,11 @@ Known limitations:
 
 ## Next Milestone
 
-Phase 4, categories:
+Phase 5, transactions:
 
-1. Create the categories page: list, create, rename, deactivate, and reactivate. Offer to reactivate when the API reports that the repeated name belongs to an inactive category.
+1. Create the `Transaction` entity and its migration, with the composite foreign keys (DEC-035).
+2. Create, view, edit, and delete transactions, in the API and the frontend.
+3. Calculate the current balance and show it with the account.
 
 Add reusable visual components only when a feature needs them.
 

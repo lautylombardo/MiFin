@@ -81,7 +81,7 @@ Tareas:
 
 ## Fase 4 — Cuenta personal y categorías
 
-**Estado:** En curso
+**Estado:** Completada
 
 **Objetivo:** permitir administrar el saldo inicial y las categorías que clasificarán los movimientos.
 
@@ -94,7 +94,7 @@ Tareas:
 - [x] Crear la entidad `Category` y su migración.
 - [x] Implementar en la API la creación, consulta, modificación, desactivación y reactivación de categorías, con sus validaciones y pruebas.
 - [x] Impedir categorías duplicadas y cambios de tipo.
-- [ ] Crear la pantalla para administrar las categorías.
+- [x] Crear la pantalla para administrar las categorías.
 
 **Resultado esperado:** el usuario puede definir su saldo inicial y organizar sus categorías de ingresos y gastos.
 

@@ -13,7 +13,7 @@ En desarrollo. Todavía no hay una versión utilizable.
 | Preparación del proyecto (fase 1) | Completada |
 | Autenticación, usuario y cuenta personal (fase 2) | Completada |
 | Interfaz web (fase 3) | Completada |
-| Cuenta personal y categorías (fase 4) | En curso; están listas la cuenta personal y la API de categorías |
+| Cuenta personal y categorías (fase 4) | Completada |
 
 Funcionalidad disponible en la API:
 
@@ -25,7 +25,7 @@ Funcionalidad disponible en la API:
 - **Saldo inicial** (`PUT /api/account/initial-balance`): modifica el saldo inicial, que puede ser negativo. Requiere una sesión iniciada.
 - **Categorías** (`/api/categories`): permite crear, consultar, renombrar, desactivar y reactivar categorías de ingresos y gastos. Requiere una sesión iniciada.
 
-Estas funciones también están disponibles en la interfaz web, excepto las categorías. Las secciones Movimientos y Categorías todavía no tienen contenido. El próximo objetivo es la pantalla de categorías.
+Estas funciones también están disponibles en la interfaz web. La sección Movimientos todavía no tiene contenido. El próximo objetivo es registrar y administrar los movimientos.
 
 El plan completo está en el [roadmap](docs/05-ROADMAP.md).
 
