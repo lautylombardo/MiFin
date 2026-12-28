@@ -222,6 +222,23 @@ Do not duplicate large sections of documentation unnecessarily.
 - Do not implement future functionality without explicit approval.
 - Explain commands before asking the developer to execute them when they are not self-explanatory.
 
+### Learning Comments
+
+Learning comments help the developer understand new code while reviewing it. They are written in Spanish and are never committed. Permanent comments are written in English, which tells both kinds apart.
+
+- Add them to every new feature, method, and calculation. Explain why it exists and how the non-obvious parts work.
+- For reusable code, such as components, hooks, and calculations, also say where it is used now and, if the roadmap includes it, where it will be used.
+- Before every commit, remove all the Spanish comments without being asked, and run the relevant tests, build, and lint again.
+- Write in English, and keep, the comments that the code needs permanently: constraints, non-obvious decisions, and references such as `DEC-040` or `BR-011`.
+- Do not remove comments that were already committed.
+
+### Commits
+
+- When a feature changes both the backend and the frontend, commit them separately: first the backend, then the frontend.
+- Each commit must build and pass its tests without the following ones.
+- Include each documentation change in the commit it describes. Update the README, roadmap, and `PROJECT-CONTEXT.md` in the commit that completes the feature.
+- Commit changes unrelated to the feature separately.
+
 ## General Principle
 
 Build the simplest maintainable solution that satisfies the current requirements.
