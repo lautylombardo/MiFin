@@ -77,3 +77,20 @@ it('does not confuse a server failure with wrong credentials', async () => {
 
   expect(await screen.findByText('Sesión iniciada como ana@example.com')).toBeInTheDocument()
 })
+
+it('shows and hides the password without submitting the form', async () => {
+  const api = stubFakeApi()
+  renderApp('/ingresar')
+  const passwordField = await screen.findByLabelText('Contraseña')
+  await userEvent.type(passwordField, 'any password')
+  expect(passwordField).toHaveAttribute('type', 'password')
+
+  await userEvent.click(screen.getByRole('button', { name: 'Mostrar contraseña' }))
+  expect(passwordField).toHaveAttribute('type', 'text')
+  expect(passwordField).toHaveValue('any password')
+  expect(passwordField).toHaveFocus()
+
+  await userEvent.click(screen.getByRole('button', { name: 'Ocultar contraseña' }))
+  expect(passwordField).toHaveAttribute('type', 'password')
+  expect(api.countOf(LOGIN_PATH)).toBe(0)
+})

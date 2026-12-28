@@ -6,6 +6,7 @@ import { ApiError } from '../../api/apiError.ts'
 import { CONNECTION_ERROR_MESSAGE } from '../../api/errorMessages.ts'
 import { FormTextField } from '../../components/FormTextField.tsx'
 import { registerSchema } from './authSchemas.ts'
+import { PasswordField } from './PasswordField.tsx'
 import { PasswordRequirementList } from './PasswordRequirementList.tsx'
 import { useRegister } from './useStartSession.ts'
 
@@ -70,18 +71,16 @@ export function RegisterForm() {
         registration={registerField('email')}
         errorMessage={errors.email?.message}
       />
-      <FormTextField
+      <PasswordField
         label="Contraseña"
-        type="password"
         autoComplete="new-password"
         // Checks the confirmation again when the password changes.
         registration={registerField('password', { deps: ['confirmPassword'] })}
         errorMessage={errors.password?.message}
       />
       <PasswordRequirementList password={password} />
-      <FormTextField
+      <PasswordField
         label="Repetir contraseña"
-        type="password"
         autoComplete="new-password"
         registration={registerField('confirmPassword')}
         errorMessage={errors.confirmPassword?.message}

@@ -7,6 +7,7 @@ import { ApiError } from '../../api/apiError.ts'
 import { CONNECTION_ERROR_MESSAGE } from '../../api/errorMessages.ts'
 import { FormTextField } from '../../components/FormTextField.tsx'
 import { loginSchema } from './authSchemas.ts'
+import { PasswordField } from './PasswordField.tsx'
 import { useLogin } from './useStartSession.ts'
 
 // The API locks the user after five, but it does not report it (DEC-038).
@@ -57,9 +58,8 @@ export function LoginForm() {
         registration={registerField('email')}
         errorMessage={errors.email?.message}
       />
-      <FormTextField
+      <PasswordField
         label="Contraseña"
-        type="password"
         autoComplete="current-password"
         registration={registerField('password')}
         errorMessage={errors.password?.message}

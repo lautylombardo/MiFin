@@ -115,3 +115,18 @@ it('reports a server failure and keeps the form', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('problema de conexión')
   expect(screen.getByLabelText('Email')).toHaveValue('ana@example.com')
 })
+
+it('shows each password separately', async () => {
+  stubFakeApi()
+  renderApp('/registro')
+  const passwordField = await screen.findByLabelText('Contraseña')
+  const confirmField = screen.getByLabelText('Repetir contraseña')
+
+  const [showPassword, showConfirmation] = screen.getAllByRole('button', { name: 'Mostrar contraseña' })
+  await userEvent.click(showPassword)
+  expect(passwordField).toHaveAttribute('type', 'text')
+  expect(confirmField).toHaveAttribute('type', 'password')
+
+  await userEvent.click(showConfirmation)
+  expect(confirmField).toHaveAttribute('type', 'text')
+})
