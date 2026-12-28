@@ -257,12 +257,11 @@ Se utilizarán:
 
 **DEC-023 — Navegación**
 
-Se evaluarán dos alternativas para la navegación principal:
+Se evaluaron un header y un sidebar, y se eligió combinarlos:
 
-- Header.
-- Sidebar.
-
-La decisión definitiva se tomará durante la implementación de la estructura visual.
+- Un header de ancho completo muestra el nombre de la aplicación, alineado con el sidebar, y el botón para cerrar sesión, a la derecha.
+- El sidebar contiene la navegación entre las secciones principales. Admite más secciones que un header sin que los enlaces se aprieten.
+- En pantallas de menos de 900 px, el sidebar se reemplaza por un menú desplegable que se abre desde el header.
 
 **DEC-024 — Formularios y diálogos**
 

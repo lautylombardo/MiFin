@@ -1,7 +1,7 @@
 # MiFin — Project Context
 
-**Version:** 1.7
-**Last updated:** 2026-12-23
+**Version:** 1.8
+**Last updated:** 2026-12-28
 
 ## Project Summary
 
@@ -166,12 +166,14 @@ Done:
 - Swagger UI at `/swagger`, in development only.
 - Frontend base: Material UI theme, TanStack Query, React Router, and a central API client that sends and renews the CSRF token, with Vitest tests.
 - Authentication in the frontend: registration and login forms, private routes, logout, and session expiration (DEC-041).
+- Main layout in `frontend/src/layout/`: header with the app name and logout, and sidebar navigation that becomes a menu on small screens (DEC-023).
+- Routes for the main sections. The transactions, categories, and account pages are placeholders.
 
 Not started:
 
 - Endpoints to view the account and edit its initial balance (Phase 4).
 - `Category` and `Transaction` entities.
-- Main layout and application screens. `HomePage` is temporary: it shows the user's email and the logout button.
+- Content of the main sections. `HomePage` is temporary: it shows the user's email.
 - Unit tests. The project only contains the template test.
 
 Known limitations:
@@ -184,8 +186,7 @@ Known limitations:
 
 Phase 3, visual structure and navigation:
 
-1. Create the main layout, and evaluate header and sidebar navigation.
-2. Create the page structure for the main sections.
+1. Implement the reusable visual components that the main sections need.
 
 Follow the full roadmap in `docs/05-ROADMAP.md`.
 

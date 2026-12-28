@@ -241,12 +241,9 @@ Se desarrollará con React y TypeScript utilizando Vite.
 
 ### Navegación
 
-Se evaluarán dos alternativas de navegación:
+Las páginas privadas comparten un layout, ubicado en `frontend/src/layout/`: un header con el nombre de la aplicación y el cierre de sesión, y un sidebar con la navegación. En pantallas pequeñas, el sidebar se reemplaza por un menú desplegable (DEC-023).
 
-- Header superior.
-- Sidebar lateral.
-
-Ambas alternativas se probarán sobre una estructura de layout compartida antes de decidir el diseño definitivo.
+Las secciones son Inicio (`/`), Movimientos (`/movimientos`), Categorías (`/categorias`) y Cuenta (`/cuenta`). Las pantallas de registro e inicio de sesión no muestran el layout.
 
 ### Organización del código
 

@@ -69,12 +69,12 @@ Tareas:
 - [x] Configurar tema y estilos con Material UI.
 - [x] Configurar TanStack Query y las rutas con React Router.
 - [x] Crear el cliente de API, con envío y renovación del token CSRF.
-- [ ] Crear estructura de páginas.
+- [x] Crear estructura de páginas.
 - [x] Crear las pantallas de registro e inicio de sesión, y proteger las rutas privadas.
 - [x] Permitir cerrar la sesión y manejar su vencimiento.
-- [ ] Crear layout principal.
-- [ ] Evaluar navegación mediante header y sidebar.
-- [ ] Implementar la opción de navegación seleccionada.
+- [x] Crear layout principal.
+- [x] Evaluar navegación mediante header y sidebar.
+- [x] Implementar la opción de navegación seleccionada.
 - [ ] Implementar componentes visuales reutilizables.
 
 **Resultado esperado:** aplicación navegable con una estructura visual consistente.

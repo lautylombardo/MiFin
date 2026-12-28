@@ -12,7 +12,7 @@ En desarrollo. Todavía no hay una versión utilizable.
 |---|---|
 | Preparación del proyecto (fase 1) | Completada |
 | Autenticación, usuario y cuenta personal (fase 2) | Completada |
-| Interfaz web (fase 3) | En curso; están listos el registro, el inicio y el cierre de sesión |
+| Interfaz web (fase 3) | En curso; están listos el registro, el inicio y el cierre de sesión, y la navegación |
 
 Funcionalidad disponible en la API:
 
@@ -21,7 +21,7 @@ Funcionalidad disponible en la API:
 - **Usuario actual** (`GET /api/auth/me`): devuelve el id y el email. Requiere una sesión iniciada.
 - **Cierre de sesión** (`POST /api/auth/logout`): elimina la cookie de sesión.
 
-Estas funciones también están disponibles en la interfaz web. El próximo objetivo es definir la navegación y la estructura visual de la aplicación.
+Estas funciones también están disponibles en la interfaz web. La navegación entre las secciones principales está lista, pero Movimientos, Categorías y Cuenta todavía no tienen contenido. El próximo objetivo es completar los componentes visuales reutilizables.
 
 El plan completo está en el [roadmap](docs/05-ROADMAP.md).
 

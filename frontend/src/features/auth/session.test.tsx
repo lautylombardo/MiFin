@@ -51,7 +51,7 @@ describe('routes', () => {
     stubFakeApi(ana)
     const { router } = renderApp(path)
 
-    await findHeading('mifin')
+    await findHeading('Inicio')
 
     expect(router.state.location.pathname).toBe('/')
   })
@@ -81,19 +81,19 @@ describe('API errors', () => {
     api.failWith()
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
 
-    expect(await findHeading('mifin')).toBeInTheDocument()
+    expect(await findHeading('Inicio')).toBeInTheDocument()
   })
 
   it('keeps the session when a later check fails', async () => {
     const api = stubFakeApi(ana)
     const { queryClient } = renderApp('/')
-    await findHeading('mifin')
+    await findHeading('Inicio')
 
     api.failWith(() => new Response(null, { status: 500 }))
     await act(() => queryClient.refetchQueries({ queryKey: currentUserKey }))
 
     expect(queryClient.getQueryState(currentUserKey)?.status).toBe('error')
-    expect(queryHeading('mifin')).toBeInTheDocument()
+    expect(queryHeading('Inicio')).toBeInTheDocument()
   })
 })
 
@@ -101,7 +101,7 @@ describe('end of the session', () => {
   it('goes to login and clears the data when a request returns 401', async () => {
     const api = stubFakeApi(ana)
     const { queryClient } = renderApp('/')
-    await findHeading('mifin')
+    await findHeading('Inicio')
     queryClient.setQueryData(['categories'], ['private'])
 
     api.expireSession()
@@ -114,7 +114,7 @@ describe('end of the session', () => {
   it('goes to login and clears the data when a later check finds no session', async () => {
     const api = stubFakeApi(ana)
     const { queryClient } = renderApp('/')
-    await findHeading('mifin')
+    await findHeading('Inicio')
     queryClient.setQueryData(['categories'], ['private'])
 
     api.expireSession()
@@ -127,7 +127,7 @@ describe('end of the session', () => {
   it('clears the data when another user logged in from another tab', async () => {
     const api = stubFakeApi(ana)
     const { queryClient } = renderApp('/')
-    await findHeading('mifin')
+    await findHeading('Inicio')
     queryClient.setQueryData(['categories'], ['private'])
 
     api.switchUser(beto)
