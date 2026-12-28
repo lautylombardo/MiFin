@@ -19,7 +19,7 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
   let user = initialUser
   let account = { name: 'Cuenta personal', initialBalance: 1500.5 }
   let failure: (() => Response) | undefined
-  const overrides = new Map<string, () => Response>()
+  const overrides = new Map<string, () => Response | Promise<Response>>()
 
   const json = (status: number, body: unknown) => Response.json(body, { status })
   const currentToken = () => `token-${session}`
@@ -29,7 +29,7 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
     user = email ? { id: '1', email } : null
   }
 
-  const handle = (request: ReceivedRequest): Response => {
+  const handle = (request: ReceivedRequest): Response | Promise<Response> => {
     if (failure) {
       return failure()
     }
@@ -100,7 +100,7 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
       user = newUser
     },
     /** Changes the response of a write, or restores it if no response is given. */
-    respondTo: (path: string, response?: () => Response) => {
+    respondTo: (path: string, response?: () => Response | Promise<Response>) => {
       if (response) {
         overrides.set(path, response)
       } else {

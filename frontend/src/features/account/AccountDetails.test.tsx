@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it } from 'vitest'
 import { stubFakeApi } from '../../test/fakeApi.ts'
@@ -21,6 +21,9 @@ async function save(value: string) {
   await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
 }
 
+const confirm = async () =>
+  userEvent.click(await screen.findByRole('button', { name: 'Confirmar' }))
+
 it('shows the account', async () => {
   stubFakeApi(ana)
   renderApp('/cuenta')
@@ -34,6 +37,9 @@ it('changes the initial balance, which can be negative', async () => {
   expect(screen.getByLabelText('Saldo inicial')).toHaveValue('1.500,50')
 
   await save('-2.000,75')
+  expect(await screen.findByRole('dialog')).toHaveTextContent('Pasará de $ 1.500,50 a -$ 2.000,75.')
+  expect(api.countOf(INITIAL_BALANCE_PATH)).toBe(0)
+  await confirm()
 
   expect(await screen.findByText('-$ 2.000,75')).toBeInTheDocument()
   expect(screen.queryByLabelText('Saldo inicial')).not.toBeInTheDocument()
@@ -54,6 +60,52 @@ it.each([
   expect(api.countOf(INITIAL_BALANCE_PATH)).toBe(0)
 })
 
+it('does not save without the confirmation, and keeps what the user typed', async () => {
+  const api = await openForm()
+  await save('300')
+
+  const dialog = within(await screen.findByRole('dialog'))
+  await userEvent.click(dialog.getByRole('button', { name: 'Cancelar' }))
+
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  expect(screen.getByLabelText('Saldo inicial')).toHaveValue('300')
+  expect(api.countOf(INITIAL_BALANCE_PATH)).toBe(0)
+})
+
+it('shows the progress and cannot be closed while saving', async () => {
+  const api = await openForm()
+  let respond = () => {}
+  api.respondTo(
+    INITIAL_BALANCE_PATH,
+    () =>
+      new Promise((resolve) => {
+        respond = () => resolve(Response.json({ name: 'Cuenta personal', initialBalance: 300 }))
+      }),
+  )
+  await save('300')
+  await confirm()
+
+  const dialog = within(screen.getByRole('dialog'))
+  expect(await dialog.findByRole('progressbar')).toBeInTheDocument()
+  expect(dialog.getByRole('button', { name: 'Cancelar' })).toBeDisabled()
+  await userEvent.keyboard('{Escape}')
+  expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+  await waitFor(() => expect(api.countOf(INITIAL_BALANCE_PATH)).toBe(1))
+  respond()
+  expect(await screen.findByText('$ 300,00')).toBeInTheDocument()
+})
+
+it('does not ask for confirmation when the balance is the same', async () => {
+  const api = await openForm()
+
+  await save('1500,5')
+
+  expect(await screen.findByText('$ 1.500,50')).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(api.countOf(INITIAL_BALANCE_PATH)).toBe(0)
+})
+
 it('discards the changes when canceling', async () => {
   const api = await openForm()
   await userEvent.type(screen.getByLabelText('Saldo inicial'), '9')
@@ -69,12 +121,14 @@ it('keeps what the user typed when saving fails, and allows trying again', async
   api.respondTo(INITIAL_BALANCE_PATH, () => new Response(null, { status: 500 }))
 
   await save('300')
+  await confirm()
 
   expect(await screen.findByRole('alert')).toHaveTextContent('problema de conexión')
   expect(screen.getByLabelText('Saldo inicial')).toHaveValue('300')
 
   api.respondTo(INITIAL_BALANCE_PATH)
-  await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Guardar' }))
+  await confirm()
 
   expect(await screen.findByText('$ 300,00')).toBeInTheDocument()
 })
