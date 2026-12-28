@@ -113,6 +113,7 @@ La autenticación se implementará utilizando ASP.NET Core Identity. La verifica
 - **BR-017:** El tipo de una categoría no puede modificarse después de crearla.
 - **BR-018:** Un usuario no puede tener dos categorías con el mismo nombre y tipo, aunque una esté desactivada. Para volver a utilizar una categoría desactivada, debe reactivarse.
 - **BR-019:** Las fechas técnicas, como `CreatedAt`, se almacenan en UTC y se convierten a hora local únicamente al mostrarlas.
+- **BR-020:** El tipo de un movimiento puede modificarse. Al hacerlo, su categoría debe reemplazarse por una del nuevo tipo o quitarse.
 
 ## 6. Fuera del alcance inicial
 

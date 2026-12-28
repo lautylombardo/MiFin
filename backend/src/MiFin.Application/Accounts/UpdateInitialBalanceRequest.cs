@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using MiFin.Domain.Accounts;
+using MiFin.Domain.Common;
 
 namespace MiFin.Application.Accounts;
 
@@ -12,7 +13,7 @@ public record UpdateInitialBalanceRequest([Required] decimal? InitialBalance) : 
         {
             yield return new ValidationResult(
                 $"The initial balance must have at most two decimals and be between "
-                + $"-{Account.MaxInitialBalance} and {Account.MaxInitialBalance}.",
+                + $"-{Money.MaxValue} and {Money.MaxValue}.",
                 [nameof(InitialBalance)]);
         }
     }

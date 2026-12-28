@@ -91,6 +91,7 @@ Se muestran solo los campos relevantes para MiFin.
 | UpdatedAt | datetime2 | Última modificación, en UTC |
 
 - El tipo determina si el importe suma o resta; nunca se guardan importes negativos.
+- El tipo puede modificarse; la categoría debe ser del nuevo tipo o quitarse (BR-020).
 - La categoría es opcional para permitir movimientos sin clasificar.
 - `TransactionDate` admite cualquier fecha, incluidas las futuras.
 
@@ -160,7 +161,7 @@ Identity guarda el usuario por su cuenta, por lo que se requiere una transacció
 
 - Los importes se representan con `decimal` en C# y `decimal(18,2)` en SQL Server.
 - El backend rechaza importes con más de dos decimales, para evitar redondeos silenciosos.
-- El saldo inicial admite valores entre −999.999.999.999,99 y 999.999.999.999,99. Es un rango menor que el de la columna, para que el frontend pueda representarlo sin perder centavos.
+- El importe de un movimiento no puede superar 999.999.999.999,99, y el saldo inicial admite valores entre −999.999.999.999,99 y 999.999.999.999,99. Es un rango menor que el de la columna, para que el frontend pueda representar los importes sin perder centavos.
 - El saldo actual no se almacena. Se calcula siempre así:
 
 > Saldo actual = saldo inicial + ingresos − gastos
