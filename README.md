@@ -27,8 +27,9 @@ Funcionalidad disponible en la API:
 - **Saldo inicial** (`PUT /api/account/initial-balance`): modifica el saldo inicial, que puede ser negativo. Requiere una sesión iniciada.
 - **Categorías** (`/api/categories`): permite crear, consultar, renombrar, desactivar y reactivar categorías de ingresos y gastos. Requiere una sesión iniciada.
 - **Movimientos** (`/api/transactions`): permite crear, consultar, modificar y eliminar ingresos y gastos. Requiere una sesión iniciada.
+- **Resumen mensual** (`GET /api/summary?month=2026-12`): devuelve los ingresos, los gastos y el balance de un mes, los gastos por categoría y la evolución de los últimos 6 meses. Requiere una sesión iniciada.
 
-Estas funciones también están disponibles en la interfaz web. La lista de movimientos se puede ordenar, buscar por descripción y filtrar por tipo, categoría y fechas. El próximo objetivo es el dashboard con los resúmenes mensuales.
+Estas funciones también están disponibles en la interfaz web, excepto el resumen mensual. La lista de movimientos se puede ordenar, buscar por descripción y filtrar por tipo, categoría y fechas. El próximo objetivo es el dashboard que mostrará los resúmenes.
 
 El plan completo está en el [roadmap](docs/05-ROADMAP.md).
 

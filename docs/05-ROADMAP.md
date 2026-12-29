@@ -1,7 +1,7 @@
 # MiFin — Development Roadmap
 
 **Estado:** En desarrollo
-**Versión:** 1.10
+**Versión:** 1.11
 **Última actualización:** 2026-12-29
 
 ## Objetivo
@@ -139,18 +139,18 @@ Tareas:
 
 ## Fase 7 — Dashboard y resúmenes
 
+**Estado:** En desarrollo
+
 **Objetivo:** ofrecer una visión general de las finanzas personales.
 
 Tareas:
 
-- Mostrar saldo actual.
-- Calcular gastos del período.
-- Mostrar ingresos del período.
-- Mostrar el balance del período.
-- Implementar el resumen mensual de ingresos, gastos y balance.
-- Mostrar distribución de gastos por categoría.
-- Mostrar el gráfico de evolución de ingresos y gastos.
-- Permitir consultar distintos períodos.
+- [x] Implementar en la API el resumen mensual de ingresos, gastos y balance, con los gastos por categoría y la evolución, y sus pruebas.
+- [ ] Mostrar el saldo actual.
+- [ ] Mostrar los ingresos, los gastos y el balance del mes.
+- [ ] Mostrar la distribución de gastos por categoría.
+- [ ] Mostrar el gráfico de evolución de ingresos y gastos.
+- [ ] Permitir consultar distintos meses.
 
 **Resultado esperado:** dashboard con información financiera resumida y útil para el control personal.
 

@@ -1,6 +1,6 @@
 # MiFin — Project Context
 
-**Version:** 1.14
+**Version:** 1.15
 **Last updated:** 2026-12-29
 
 ## Project Summary
@@ -147,7 +147,7 @@ The approved schema is defined in `docs/04-DISEÑO-BASE-DE-DATOS.md`.
 
 ## Current State
 
-Phases 1 (project setup), 2 (authentication, user, and personal account), 3 (visual structure and navigation), 4 (personal account and categories), 5 (transactions), and 6 (search and filters) are complete. Phase 7 (dashboard and summaries) has not started.
+Phases 1 (project setup), 2 (authentication, user, and personal account), 3 (visual structure and navigation), 4 (personal account and categories), 5 (transactions), and 6 (search and filters) are complete. Phase 7 (dashboard and summaries) is in progress: the API is ready and the page is missing.
 
 Done:
 
@@ -172,6 +172,7 @@ Done:
 - Transactions API. `/api/transactions` lists, returns, creates, replaces, and deletes transactions. The list is complete, without pages, and sorted by date and creation, newest first. A category that cannot be used returns the same 400 for every reason. A transaction can keep its inactive category (BR-013).
 - Transactions page. A single list, sorted in the browser by date or by amount without sign, with one dialog to create and edit, and a confirmation to delete. There is no detail view (FR-021, DEC-024). Every change refreshes the list and the account balance.
 - Search and filters. They run in the browser, because the API returns the full list. The search covers only the description and ignores case and accents (DEC-037). The panel filters by type, category (including inactive ones and "no category"), and date range.
+- Summary API. `GET /api/summary?month=yyyy-MM` returns the income, expenses, and balance of the month, the expenses by category, and the evolution of the last 6 months. SQL Server calculates the totals. The balance of the month excludes the initial balance, and the current balance comes from `/api/account`.
 
 Not started:
 
@@ -188,9 +189,8 @@ Known limitations:
 
 Phase 7, dashboard and summaries:
 
-1. Agree on the design and on the calculations for the period.
-2. Show the current balance, and the income, expenses, and balance of the period.
-3. Show the charts of income and expense evolution, and expenses by category.
+1. Show the current balance, and the income, expenses, and balance of the selected month.
+2. Show the charts of income and expense evolution, and expenses by category.
 
 Add reusable visual components only when a feature needs them.
 
