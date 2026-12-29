@@ -1,4 +1,3 @@
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using MiFin.Application.Categories;
 using MiFin.Domain.Categories;
@@ -10,8 +9,6 @@ namespace MiFin.Infrastructure.Categories;
 
 public class CategoryService(MiFinDbContext dbContext) : ICategoryService
 {
-    private const int UniqueIndexViolation = 2601;
-
     public async Task<IReadOnlyList<CategoryResponse>> GetAllAsync(
         string userId,
         CancellationToken cancellationToken) =>
@@ -93,7 +90,7 @@ public class CategoryService(MiFinDbContext dbContext) : ICategoryService
         {
             await dbContext.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateException exception) when (IsNameConflict(exception))
+        catch (DbUpdateException exception) when (exception.IsUniqueIndexViolation(CategoryConfiguration.NameIndex))
         {
             // Another request took the name after the check above.
             return new CategoryResult(
@@ -118,10 +115,6 @@ public class CategoryService(MiFinDbContext dbContext) : ICategoryService
         dbContext.Categories.SingleOrDefaultAsync(
             category => category.Id == id && category.UserId == userId,
             cancellationToken);
-
-    private static bool IsNameConflict(DbUpdateException exception) =>
-        exception.InnerException is SqlException { Number: UniqueIndexViolation } sqlException
-        && sqlException.Message.Contains(CategoryConfiguration.NameIndex, StringComparison.Ordinal);
 
     private static CategoryResult Succeeded(Category category) => new(
         CategoryStatus.Succeeded,

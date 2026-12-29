@@ -1,7 +1,7 @@
 # MiFin — Development Roadmap
 
 **Estado:** En desarrollo
-**Versión:** 1.15
+**Versión:** 1.16
 **Última actualización:** 2026-12-29
 
 ## Objetivo
@@ -158,20 +158,22 @@ Tareas:
 
 ## Fase 8 — Calidad y automatización
 
+**Estado:** En desarrollo
+
 **Objetivo:** mejorar la confiabilidad y mantenibilidad del proyecto.
 
 Tareas:
 
-- Revisar cobertura de pruebas.
-- Completar pruebas unitarias.
-- Completar pruebas de integración.
-- Agregar pruebas de componentes frontend.
-- Configurar GitHub Actions.
-- Automatizar build y tests.
-- Revisar manejo de errores.
-- Revisar seguridad y autorización.
-- Actualizar documentación.
-- Verificar configuración de despliegue.
+- [x] Revisar manejo de errores.
+- [ ] Configurar GitHub Actions.
+- [ ] Automatizar build y tests.
+- [ ] Revisar cobertura de pruebas.
+- [ ] Completar pruebas unitarias.
+- [ ] Completar pruebas de integración.
+- [ ] Agregar pruebas de componentes frontend.
+- [ ] Revisar seguridad y autorización.
+- [ ] Actualizar documentación.
+- [ ] Verificar configuración de despliegue.
 
 **Resultado esperado:** aplicación estable, con validaciones automáticas y un flujo de desarrollo reproducible.
 

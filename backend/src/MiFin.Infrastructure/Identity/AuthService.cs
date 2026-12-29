@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using MiFin.Application.Authentication;
 using MiFin.Domain.Accounts;
 using MiFin.Infrastructure.Persistence;
@@ -10,6 +11,9 @@ public class AuthService(
     UserManager<ApplicationUser> userManager,
     SignInManager<ApplicationUser> signInManager) : IAuthService
 {
+    // The email is also the user name, and the index of the email itself is not unique.
+    private const string EmailUniqueIndex = "UserNameIndex";
+
     public async Task<RegisterResult> RegisterAsync(RegisterRequest request)
     {
         // Identity requires a user name; the email is the only credential (DEC-012).
@@ -23,7 +27,17 @@ public class AuthService(
         // together or not at all (BR-011). Leaving without committing rolls back.
         await using var transaction = await dbContext.Database.BeginTransactionAsync();
 
-        var result = await userManager.CreateAsync(user, request.Password);
+        IdentityResult result;
+
+        try
+        {
+            result = await userManager.CreateAsync(user, request.Password);
+        }
+        catch (DbUpdateException exception) when (exception.IsUniqueIndexViolation(EmailUniqueIndex))
+        {
+            // Another request registered the email after Identity checked it.
+            return new RegisterResult(RegisterStatus.EmailAlreadyRegistered);
+        }
 
         if (result.Succeeded)
         {

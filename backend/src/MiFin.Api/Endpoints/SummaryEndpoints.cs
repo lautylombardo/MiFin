@@ -17,7 +17,7 @@ public static class SummaryEndpoints
         app.MapGet("/api/summary", GetAsync)
             .WithTags("Summary")
             .RequireAuthorization()
-            .Produces(StatusCodes.Status401Unauthorized);
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
 
         return app;
     }

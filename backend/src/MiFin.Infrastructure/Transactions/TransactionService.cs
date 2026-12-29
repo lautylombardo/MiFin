@@ -84,7 +84,16 @@ public class TransactionService(MiFinDbContext dbContext) : ITransactionService
             request.TransactionDate!.Value,
             category,
             request.Description);
-        await dbContext.SaveChangesAsync(cancellationToken);
+
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Another request deleted the transaction after it was read.
+            return new TransactionResult(TransactionStatus.NotFound);
+        }
 
         return Succeeded(transaction, category);
     }

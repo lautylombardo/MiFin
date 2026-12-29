@@ -241,8 +241,7 @@ public class CategoryTests(MiFinApiFactory factory) : IClassFixture<MiFinApiFact
             ];
             foreach (var response in responses)
             {
-                Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-                Assert.Empty(await response.Content.ReadAsStringAsync());
+                await ProblemAssert.HasOnlyTitleAsync(response, HttpStatusCode.NotFound, "Not Found");
             }
         }
 

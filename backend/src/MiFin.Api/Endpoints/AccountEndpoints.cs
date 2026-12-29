@@ -14,11 +14,11 @@ public static class AccountEndpoints
             .RequireAuthorization();
 
         group.MapGet("/", GetAsync)
-            .Produces(StatusCodes.Status401Unauthorized);
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
 
         group.MapPut("/initial-balance", UpdateInitialBalanceAsync)
             .ProducesValidationProblem()
-            .Produces(StatusCodes.Status401Unauthorized);
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
 
         return app;
     }

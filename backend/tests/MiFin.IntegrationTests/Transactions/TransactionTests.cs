@@ -130,8 +130,7 @@ public class TransactionTests(MiFinApiFactory factory) : IClassFixture<MiFinApiF
             ];
             foreach (var response in responses)
             {
-                Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-                Assert.Empty(await response.Content.ReadAsStringAsync());
+                await ProblemAssert.HasOnlyTitleAsync(response, HttpStatusCode.NotFound, "Not Found");
             }
         }
 
@@ -448,16 +447,46 @@ public class TransactionTests(MiFinApiFactory factory) : IClassFixture<MiFinApiF
         Assert.All(responses, response => Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode));
     }
 
+    [Fact]
+    public async Task Update_WhenTheTransactionIsDeletedMeanwhile_ReturnsNotFound()
+    {
+        Guid? deletedId = null;
+        var client = factory.CreateHttpsClient("Development", services =>
+            services.ConfigureDbContext<MiFinDbContext>(options =>
+                options.AddInterceptors(new BeforeSaveInterceptor(() => DeleteAsync(deletedId)))));
+        var account = await RegisterAsync(client);
+        var transaction = new Transaction(account, TransactionType.Expense, 5m, Date, null, null);
+        await AddAsync(transaction);
+        deletedId = transaction.Id;
+
+        var response = await client.PutAsJsonAsync($"{Url}/{transaction.Id}", ValidRequest());
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Empty(await GetAllAsync(client));
+    }
+
+    private async Task DeleteAsync(Guid? id)
+    {
+        using var scope = factory.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<MiFinDbContext>();
+        await dbContext.Transactions.Where(transaction => transaction.Id == id).ExecuteDeleteAsync();
+    }
+
     private async Task<(HttpClient Client, Account Account)> RegisterAsync()
     {
         var client = factory.CreateHttpsClient();
+        return (client, await RegisterAsync(client));
+    }
+
+    private async Task<Account> RegisterAsync(HttpClient client)
+    {
         var response = await client.PostAsJsonAsync(
             "/api/auth/register",
             new { email = $"{Guid.NewGuid():N}@example.com", password = "Example-Passw0rd" });
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var userId = (await client.GetFromJsonAsync<JsonElement>("/api/auth/me")).GetProperty("id").GetString()!;
 
-        return (client, await GetAccountAsync(userId));
+        return await GetAccountAsync(userId);
     }
 
     private async Task<Account> GetAccountAsync(string userId)

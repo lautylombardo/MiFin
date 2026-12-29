@@ -28,9 +28,8 @@ public class CurrentUserTests(MiFinApiFactory factory) : IClassFixture<MiFinApiF
     {
         var response = await factory.CreateHttpsClient().GetAsync(Url);
 
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.Null(response.Headers.Location);
-        Assert.Empty(await response.Content.ReadAsStringAsync());
+        await ProblemAssert.HasOnlyTitleAsync(response, HttpStatusCode.Unauthorized, "Unauthorized");
     }
 
     [Fact]

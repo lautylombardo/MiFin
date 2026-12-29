@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using MiFin.Application.Categories;
 using MiFin.Domain.Categories;
@@ -72,17 +71,5 @@ public class CategoryServiceTests(MiFinApiFactory factory) : IClassFixture<MiFin
         var dbContext = scope.ServiceProvider.GetRequiredService<MiFinDbContext>();
         dbContext.Add(entity);
         await dbContext.SaveChangesAsync();
-    }
-
-    private class BeforeSaveInterceptor(Func<Task> action) : SaveChangesInterceptor
-    {
-        public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
-            DbContextEventData eventData,
-            InterceptionResult<int> result,
-            CancellationToken cancellationToken = default)
-        {
-            await action();
-            return result;
-        }
     }
 }

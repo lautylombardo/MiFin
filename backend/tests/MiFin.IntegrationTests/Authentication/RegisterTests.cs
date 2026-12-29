@@ -127,6 +127,44 @@ public class RegisterTests(MiFinApiFactory factory) : IClassFixture<MiFinApiFact
         Assert.False(response.Headers.Contains("Set-Cookie"));
     }
 
+    [Fact]
+    public async Task Register_WithTheSameEmailAtTheSameTime_CreatesOneUserAndReturnsConflict()
+    {
+        const string email = "simultaneous@example.com";
+        var arrivals = 0;
+        var bothArrived = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var interceptor = new BeforeSaveInterceptor(() =>
+        {
+            if (Interlocked.Increment(ref arrivals) == 2)
+            {
+                bothArrived.SetResult();
+            }
+
+            return bothArrived.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        });
+
+        // Each request needs its own client: with the same cookies, one would replace the CSRF token of the other.
+        HttpClient CreateClient() => factory.CreateHttpsClient("Development", services =>
+            services.ConfigureDbContext<MiFinDbContext>(options => options.AddInterceptors(interceptor)));
+
+        var responses = await Task.WhenAll(
+            CreateClient().PostAsJsonAsync(Url, new { email, password = ValidPassword }),
+            CreateClient().PostAsJsonAsync(Url, new { email = email.ToUpperInvariant(), password = ValidPassword }));
+
+        Assert.Equal(
+            [HttpStatusCode.Created, HttpStatusCode.Conflict],
+            responses.Select(response => response.StatusCode).Order());
+        var conflict = responses.Single(response => response.StatusCode == HttpStatusCode.Conflict);
+        Assert.False(conflict.Headers.Contains("Set-Cookie"));
+        var body = await conflict.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("The email is already registered.", body.GetProperty("title").GetString());
+
+        using var scope = factory.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<MiFinDbContext>();
+        var user = await dbContext.Users.SingleAsync(user => user.NormalizedEmail == email.ToUpper());
+        Assert.Equal(1, await dbContext.Accounts.CountAsync(account => account.UserId == user.Id));
+    }
+
     [Theory]
     [InlineData("not-an-email", ValidPassword, nameof(RegisterRequest.Email))]
     [InlineData("", ValidPassword, nameof(RegisterRequest.Email))]

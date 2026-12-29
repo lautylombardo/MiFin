@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MiFin.Application.Authentication;
@@ -126,6 +127,10 @@ public class LoginTests(MiFinApiFactory factory) : IClassFixture<MiFinApiFactory
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.Null(response.Headers.Location);
         Assert.False(response.Headers.Contains("Set-Cookie"));
-        return await response.Content.ReadAsStringAsync();
+
+        // The identifier of each request is always different.
+        var body = (await response.Content.ReadFromJsonAsync<JsonObject>())!;
+        Assert.True(body.Remove("traceId"));
+        return body.ToJsonString();
     }
 }

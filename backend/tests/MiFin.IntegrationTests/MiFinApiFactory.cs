@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Mvc.Testing.Handlers;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -18,8 +19,13 @@ public class MiFinApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     private readonly string _connectionString = BuildTestConnectionString();
 
     /// <summary>Client that keeps cookies and sends the CSRF token, like the frontend.</summary>
-    public HttpClient CreateHttpsClient() =>
-        CreateDefaultClient(new Uri("https://localhost"), new CsrfTokenHandler(), new CookieContainerHandler());
+    public HttpClient CreateHttpsClient() => CreateHttpsClient(this);
+
+    /// <summary>Client of a copy of the API with other services or environment, and the same database.</summary>
+    public HttpClient CreateHttpsClient(string environment, Action<IServiceCollection>? configure = null) =>
+        CreateHttpsClient(WithWebHostBuilder(builder => builder
+            .UseEnvironment(environment)
+            .ConfigureTestServices(services => configure?.Invoke(services))));
 
     /// <summary>Client that keeps cookies but does not send the CSRF token.</summary>
     public HttpClient CreateHttpsClientWithoutCsrfToken() =>
@@ -27,6 +33,10 @@ public class MiFinApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         {
             BaseAddress = new Uri("https://localhost")
         });
+
+    private static HttpClient CreateHttpsClient(WebApplicationFactory<Program> factory) =>
+        factory.CreateDefaultClient(
+            new Uri("https://localhost"), new CsrfTokenHandler(), new CookieContainerHandler());
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {

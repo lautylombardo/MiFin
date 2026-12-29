@@ -1,7 +1,7 @@
 # MiFin — Decisiones Técnicas
 
 **Estado:** En desarrollo
-**Versión:** 1.9
+**Versión:** 1.10
 **Última actualización:** 2026-12-29
 
 ## 1. Objetivo
@@ -257,6 +257,16 @@ Los totales del resumen los calculará SQL Server, con decimales exactos, y no e
 - Un mes o un año terminado se comparará completo con el anterior. Si está en curso, se comparará hasta la fecha actual con el mismo tramo del anterior, para que un mes incompleto no parezca siempre de menor gasto.
 - Un rango se comparará con la misma cantidad de días inmediatamente anteriores.
 - Un período que todavía no empezó no tendrá comparación.
+
+**DEC-043 — Manejo de errores**
+
+Todos los errores de la API tendrán el formato `ProblemDetails`, con los mecanismos de ASP.NET Core y sin dependencias adicionales.
+
+- Un error inesperado responderá 500 con un mensaje genérico en todos los entornos, incluido el de desarrollo. El detalle quedará solo en el log.
+- Cada error inesperado se registrará una única vez, en el middleware. Los servicios no lo registrarán, y los avisos de Entity Framework Core sobre las mismas excepciones pasarán al nivel `Debug`.
+- Los servicios atraparán solo los errores de base de datos que pueden reconocer con precisión. Los demás seguirán su curso hasta el middleware.
+- El email único lo garantiza el índice `UserNameIndex`, porque el nombre de usuario es el email (DEC-012) y el índice `EmailIndex` de Identity no es único. Dos registros simultáneos responderán 201 y 409.
+- Si un movimiento se elimina mientras se guarda su modificación, la respuesta será 404.
 
 ## 7. Frontend
 

@@ -21,7 +21,7 @@ public static class AuthEndpoints
 
         group.MapGet("/me", GetCurrentUser)
             .RequireAuthorization()
-            .Produces(StatusCodes.Status401Unauthorized);
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
 
         // No authorization: logging out without a session also succeeds.
         group.MapPost("/logout", LogoutAsync);

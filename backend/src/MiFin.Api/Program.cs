@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MiFin.Api.Endpoints;
+using MiFin.Api.Errors;
 using MiFin.Api.Security;
 using MiFin.Application.Accounts;
 using MiFin.Application.Authentication;
@@ -21,7 +22,7 @@ var connectionString = builder.Configuration
     .GetConnectionString("MiFinConnection");
 
 builder.Services.AddDbContext<MiFinDbContext>(options =>
-    options.UseSqlServer(connectionString));
+    options.UseSqlServer(connectionString).LogExceptionsOnce());
 
 builder.Services
     .AddIdentityCore<ApplicationUser>(options =>
@@ -62,6 +63,8 @@ builder.Services.AddAuthorization();
 
 builder.Services.AddCsrfProtection();
 
+builder.Services.AddErrorHandling();
+
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
@@ -76,6 +79,8 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+app.UseErrorHandling();
 
 if (app.Environment.IsDevelopment())
 {
