@@ -264,7 +264,7 @@ Las secciones son Inicio (`/`), Movimientos (`/movimientos`), Categorías (`/cat
 
 La sección de movimientos reúne ingresos y gastos en una única lista, que se ordena, se busca y se filtra en el navegador porque la API la devuelve completa. El alta y la edición se realizan mediante el mismo diálogo, que también permite consultar todos los datos (DEC-024).
 
-La página de inicio es el dashboard. Muestra el saldo actual y el resumen del mes elegido, cuyos totales calcula la API (DEC-042).
+La página de inicio es el dashboard. Muestra el saldo actual y el resumen de un mes, un año o un rango de fechas, cuyos totales calcula la API (DEC-042).
 
 ## 9. Estrategia de desarrollo
 

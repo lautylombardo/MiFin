@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { getSummary } from './summaryApi.ts'
+import { getSummary, type SummaryQuery } from './summaryApi.ts'
 
-export const useSummary = (month: string) =>
-  useQuery({ queryKey: ['summary', month], queryFn: () => getSummary(month) })
+export const useSummary = (query: SummaryQuery) =>
+  useQuery({ queryKey: ['summary', query], queryFn: () => getSummary(query) })

@@ -15,7 +15,7 @@ export function ExpensesByCategory({ summary }: { summary?: Summary }) {
     <SummarySection title="Gastos por categoría" isLoading={!summary}>
       {summary?.expensesByCategory.length === 0 && (
         <Typography color="textSecondary" sx={{ py: 8, textAlign: 'center' }}>
-          Sin gastos este mes
+          Sin gastos en este período
         </Typography>
       )}
       <Box component="ul" sx={{ display: 'grid', gap: 2, m: 0, p: 0, listStyle: 'none' }}>

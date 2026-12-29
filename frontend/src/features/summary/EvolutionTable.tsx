@@ -1,10 +1,16 @@
 import Box from '@mui/material/Box'
 import { formatMoney } from '../../utils/money.ts'
-import { formatMonth } from '../../utils/month.ts'
-import type { MonthTotals } from './summaryApi.ts'
+import { formatUnit, type DateUnit } from '../../utils/dateUnit.ts'
+import type { UnitTotals } from './summaryApi.ts'
+
+interface EvolutionTableProps {
+  title: string
+  unit: DateUnit
+  evolution: UnitTotals[]
+}
 
 /** The data of the chart for screen readers. It is not visible. */
-export function EvolutionTable({ evolution }: { evolution: MonthTotals[] }) {
+export function EvolutionTable({ title, unit, evolution }: EvolutionTableProps) {
   return (
     <Box
       sx={{
@@ -16,18 +22,18 @@ export function EvolutionTable({ evolution }: { evolution: MonthTotals[] }) {
         whiteSpace: 'nowrap',
       }}
     >
-      <table aria-label="Ingresos y gastos de los últimos 6 meses">
+      <table aria-label={`Ingresos y gastos: ${title}`}>
         <thead>
           <tr>
-            <th scope="col">Mes</th>
+            <th scope="col">Período</th>
             <th scope="col">Ingresos</th>
             <th scope="col">Gastos</th>
           </tr>
         </thead>
         <tbody>
-          {evolution.map(({ month, income, expenses }) => (
-            <tr key={month}>
-              <th scope="row">{formatMonth(month)}</th>
+          {evolution.map(({ from, income, expenses }) => (
+            <tr key={from}>
+              <th scope="row">{formatUnit(unit, from)}</th>
               <td>{formatMoney(income)}</td>
               <td>{formatMoney(expenses)}</td>
             </tr>

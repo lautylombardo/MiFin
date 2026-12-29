@@ -1,7 +1,7 @@
 # MiFin — Development Roadmap
 
 **Estado:** En desarrollo
-**Versión:** 1.12
+**Versión:** 1.13
 **Última actualización:** 2026-12-29
 
 ## Objetivo
@@ -139,7 +139,7 @@ Tareas:
 
 ## Fase 7 — Dashboard y resúmenes
 
-**Estado:** Completada
+**Estado:** En desarrollo
 
 **Objetivo:** ofrecer una visión general de las finanzas personales.
 
@@ -150,7 +150,9 @@ Tareas:
 - [x] Mostrar los ingresos, los gastos y el balance del mes.
 - [x] Mostrar la distribución de gastos por categoría.
 - [x] Mostrar el gráfico de evolución de ingresos y gastos.
-- [x] Permitir consultar distintos meses.
+- [x] Permitir consultar distintos meses, años y rangos de fechas.
+- [ ] Comparar el período con el anterior y mostrar qué categorías cambiaron.
+- [ ] Mostrar los gastos más grandes del período.
 
 **Resultado esperado:** dashboard con información financiera resumida y útil para el control personal.
 
@@ -192,6 +194,7 @@ Las siguientes funcionalidades se evaluarán una vez que el MVP esté funcionand
 - Seguimiento de inversiones.
 - Proyecciones financieras.
 - Reportes avanzados.
+- Análisis de los gastos con inteligencia artificial.
 - Funcionalidades para pequeños negocios.
 
 Estas funcionalidades no forman parte del alcance inicial.

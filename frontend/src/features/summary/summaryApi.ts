@@ -1,8 +1,16 @@
 import { apiClient } from '../../api/apiClient.ts'
+import type { DateUnit } from '../../utils/dateUnit.ts'
+import type { DateRange } from './dateRange.ts'
 
-export interface MonthTotals {
-  /** As yyyy-mm. */
-  month: string
+export type Period = 'Month' | 'Year' | 'Range'
+
+export type SummaryQuery =
+  | { period: 'Month' | 'Year'; date: string }
+  | ({ period: 'Range' } & DateRange)
+
+export interface UnitTotals {
+  /** First day, as yyyy-mm-dd. */
+  from: string
   income: number
   expenses: number
 }
@@ -13,13 +21,17 @@ export interface CategoryExpenses {
   amount: number
 }
 
-export interface Summary extends MonthTotals {
+export interface Summary extends UnitTotals {
+  /** Last day, included. */
+  to: string
   balance: number
   /** From the highest amount to the lowest. */
   expensesByCategory: CategoryExpenses[]
-  /** The last six months, from the oldest to the requested one. */
-  evolution: MonthTotals[]
+  /** What each element of the evolution covers. */
+  evolutionUnit: DateUnit
+  /** From the oldest to the newest. */
+  evolution: UnitTotals[]
 }
 
-export const getSummary = (month: string) =>
-  apiClient.get<Summary>(`/api/summary?month=${month}`)
+export const getSummary = (query: SummaryQuery) =>
+  apiClient.get<Summary>(`/api/summary?${new URLSearchParams({ ...query })}`)

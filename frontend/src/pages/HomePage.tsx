@@ -3,7 +3,7 @@ import Typography from '@mui/material/Typography'
 import { Page } from '../components/Page.tsx'
 import { CurrentBalanceCard } from '../features/account/CurrentBalanceCard.tsx'
 import { useCurrentUser } from '../features/auth/useCurrentUser.ts'
-import { MonthlySummary } from '../features/summary/MonthlySummary.tsx'
+import { PeriodSummary } from '../features/summary/PeriodSummary.tsx'
 
 export function HomePage() {
   const { data: user } = useCurrentUser()
@@ -15,7 +15,7 @@ export function HomePage() {
           Sesión iniciada como {user?.email}
         </Typography>
         <CurrentBalanceCard />
-        <MonthlySummary />
+        <PeriodSummary />
       </Box>
     </Page>
   )

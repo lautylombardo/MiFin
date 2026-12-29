@@ -1,5 +1,5 @@
 import { vi } from 'vitest'
-import { addMonths } from '../utils/month.ts'
+import { moveUnit } from '../utils/dateUnit.ts'
 
 interface ReceivedRequest {
   method: string
@@ -24,7 +24,7 @@ interface FakeTransaction {
   description: string | null
 }
 
-interface FakeMonthTotals {
+interface FakeTotals {
   income: number
   expenses: number
   expensesByCategory?: { category: { id: string; name: string } | null; amount: number }[]
@@ -43,7 +43,7 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
   let account = { name: 'Cuenta personal', initialBalance: 1500.5, currentBalance: 2300.25 }
   let categories: FakeCategory[] = []
   let transactions: FakeTransaction[] = []
-  const monthTotals = new Map<string, FakeMonthTotals>()
+  const summaryTotals = new Map<string, FakeTotals>()
   let failure: (() => Response) | undefined
   const overrides = new Map<string, () => Response | Promise<Response>>()
 
@@ -112,18 +112,28 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
     return json(id ? 200 : 201, saved)
   }
 
-  const getSummary = (month: string) => {
-    const totalsOf = (month: string) => {
-      const { income, expenses } = monthTotals.get(month) ?? { income: 0, expenses: 0 }
-      return { month, income, expenses }
-    }
-    const totals = totalsOf(month)
+  const getSummary = (path: string) => {
+    const query = new URLSearchParams(path.split('?')[1])
+    const period = query.get('period')
+    const totalsOf = (query: string) =>
+      summaryTotals.get(query) ?? { income: 0, expenses: 0, expensesByCategory: [] }
+    const { income, expenses, expensesByCategory = [] } = totalsOf(query.toString())
+    const totals = { from: query.get('from') ?? query.get('date')!, income, expenses }
 
     return {
       ...totals,
-      balance: totals.income - totals.expenses,
-      expensesByCategory: monthTotals.get(month)?.expensesByCategory ?? [],
-      evolution: [-5, -4, -3, -2, -1, 0].map((offset) => totalsOf(addMonths(month, offset))),
+      to: query.get('to') ?? totals.from,
+      balance: income - expenses,
+      expensesByCategory,
+      evolutionUnit: period === 'Range' ? 'Day' : period,
+      evolution:
+        period === 'Month' || period === 'Year'
+          ? [-5, -4, -3, -2, -1, 0].map((count) => {
+              const from = moveUnit(period, totals.from, count)
+              const { income, expenses } = totalsOf(`period=${period}&date=${from}`)
+              return { from, income, expenses }
+            })
+          : [totals],
     }
   }
 
@@ -152,9 +162,9 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
       return json(200, transactions)
     }
 
-    if (request.path.startsWith('/api/summary?month=') && user) {
+    if (request.path.startsWith('/api/summary?') && user) {
       const override = overrides.get(request.path)
-      return override ? override() : json(200, getSummary(request.path.split('=')[1]))
+      return override ? override() : json(200, getSummary(request.path))
     }
 
     if (request.method === 'GET') {
@@ -224,8 +234,9 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
     setTransactions: (newTransactions: FakeTransaction[]) => {
       transactions = newTransactions
     },
-    setMonthTotals: (month: string, totals: FakeMonthTotals) => {
-      monthTotals.set(month, totals)
+    /** Changes the totals of a query, such as period=Month&date=2026-12-01. */
+    setSummary: (query: string, totals: FakeTotals) => {
+      summaryTotals.set(query, totals)
     },
     switchUser: (newUser: FakeUser) => {
       session++

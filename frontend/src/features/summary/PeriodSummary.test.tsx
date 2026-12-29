@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { stubFakeApi } from '../../test/fakeApi.ts'
@@ -17,8 +17,8 @@ afterEach(() => {
 
 function openPage() {
   const api = stubFakeApi(ana)
-  api.setMonthTotals('2027-01', { income: 1000, expenses: 1500.5 })
-  api.setMonthTotals('2026-12', { income: 850000, expenses: 312500 })
+  api.setSummary('period=Month&date=2027-01-01', { income: 1000, expenses: 1500.5 })
+  api.setSummary('period=Month&date=2026-12-01', { income: 850000, expenses: 312500 })
   return api
 }
 
@@ -62,7 +62,7 @@ it('does not show the amounts of the previous month while the new one loads', as
   const api = openPage()
   renderApp('/')
   await expectAmounts('$ 1.000,00', '$ 1.500,50', '− $ 500,50')
-  api.respondTo('/api/summary?month=2026-12', () => new Promise(() => {}))
+  api.respondTo('/api/summary?period=Month&date=2026-12-01', () => new Promise(() => {}))
 
   await userEvent.click(screen.getByRole('button', { name: 'Mes anterior' }))
 
@@ -72,7 +72,7 @@ it('does not show the amounts of the previous month while the new one loads', as
 
 it('shows an error and tries again', async () => {
   const api = openPage()
-  const path = '/api/summary?month=2027-01'
+  const path = '/api/summary?period=Month&date=2027-01-01'
   api.respondTo(path, () => new Response(null, { status: 400 }))
   renderApp('/')
 
@@ -86,7 +86,7 @@ it('shows an error and tries again', async () => {
 
 it('shows how much of the expenses each category has, in the order of the API', async () => {
   const api = openPage()
-  api.setMonthTotals('2027-01', {
+  api.setSummary('period=Month&date=2027-01-01', {
     income: 0,
     expenses: 1000,
     expensesByCategory: [
@@ -131,7 +131,81 @@ it('explains that there is nothing to show', async () => {
   stubFakeApi(ana)
   renderApp('/')
 
-  expect(await screen.findByText('Sin gastos este mes')).toBeInTheDocument()
-  expect(screen.getByText('Sin movimientos en estos meses')).toBeInTheDocument()
+  expect(await screen.findByText('Sin gastos en este período')).toBeInTheDocument()
+  expect(screen.getByText('Sin movimientos para mostrar')).toBeInTheDocument()
   expect(screen.queryByRole('table')).not.toBeInTheDocument()
+})
+
+const choosePeriod = (name: string) => userEvent.click(screen.getByRole('button', { name }))
+
+// userEvent does not write in date fields like a browser.
+const changeDate = (label: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } })
+
+it('shows a year, and goes back to the current month', async () => {
+  const api = openPage()
+  api.setSummary('period=Year&date=2027-01-01', { income: 20, expenses: 5 })
+  renderApp('/')
+  await screen.findByRole('heading', { name: 'Enero 2027' })
+
+  await choosePeriod('Año')
+
+  expect(screen.getByRole('heading', { name: '2027' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Año' })).toHaveAttribute('aria-pressed', 'true')
+  await expectAmounts('$ 20,00', '$ 5,00', '+ $ 15,00')
+  expect(screen.getByRole('region', { name: 'Últimos 5 años' })).toBeInTheDocument()
+
+  await userEvent.click(screen.getByRole('button', { name: 'Año anterior' }))
+  expect(screen.getByRole('heading', { name: '2026' })).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Año siguiente' }))
+  await choosePeriod('Mes')
+  expect(screen.getByRole('heading', { name: 'Enero 2027' })).toBeInTheDocument()
+})
+
+it('starts the range with the last seven days, and changes it', async () => {
+  const api = openPage()
+  api.setSummary('period=Range&from=2027-01-09&to=2027-01-15', { income: 70, expenses: 7 })
+  api.setSummary('period=Range&from=2027-01-13&to=2027-01-15', { income: 30, expenses: 3 })
+  renderApp('/')
+  await screen.findByRole('heading', { name: 'Enero 2027' })
+
+  await choosePeriod('Día')
+  await expectAmounts('$ 70,00', '$ 7,00', '+ $ 63,00')
+
+  changeDate('Desde', '2027-01-13')
+  await expectAmounts('$ 30,00', '$ 3,00', '+ $ 27,00')
+
+  await choosePeriod('Mes')
+  await choosePeriod('Día')
+  expect(screen.getByLabelText('Desde')).toHaveValue('2027-01-13')
+})
+
+it.each([
+  ['Hasta', '2027-01-08', 'Tiene que ser igual o posterior a “Desde”.'],
+  ['Desde', '', 'Completá la fecha.'],
+  ['Desde', '0202-01-13', 'Completá la fecha.'],
+])('keeps the last valid range when "%s" is "%s"', async (label, value, message) => {
+  const api = openPage()
+  api.setSummary('period=Range&from=2027-01-09&to=2027-01-15', { income: 70, expenses: 7 })
+  renderApp('/')
+  await screen.findByRole('heading', { name: 'Enero 2027' })
+  await choosePeriod('Día')
+  await expectAmounts('$ 70,00', '$ 7,00', '+ $ 63,00')
+  const requestCount = api.requests.length
+
+  changeDate(label, value)
+
+  expect(screen.getByLabelText(label)).toHaveAccessibleDescription(message)
+  await expectAmounts('$ 70,00', '$ 7,00', '+ $ 63,00')
+  expect(api.requests).toHaveLength(requestCount)
+})
+
+it('always keeps a period chosen', async () => {
+  openPage()
+  renderApp('/')
+  await screen.findByRole('heading', { name: 'Enero 2027' })
+
+  await choosePeriod('Mes')
+
+  expect(screen.getByRole('button', { name: 'Mes' })).toHaveAttribute('aria-pressed', 'true')
 })

@@ -6,19 +6,51 @@ import { useState } from 'react'
 import { AmountCard } from '../../components/AmountCard.tsx'
 import { LoadErrorAlert } from '../../components/LoadErrorAlert.tsx'
 import { formatMoney, formatSignedMoney } from '../../utils/money.ts'
-import { getCurrentMonth } from '../../utils/month.ts'
+import { getToday } from '../../utils/date.ts'
+import { getUnitStart, moveUnit, preferToday } from '../../utils/dateUnit.ts'
+import { getRangeErrors, type DateRange } from './dateRange.ts'
 import { EvolutionChart } from './EvolutionChart.tsx'
 import { ExpensesByCategory } from './ExpensesByCategory.tsx'
-import { MonthSelector } from './MonthSelector.tsx'
+import { PeriodSelector } from './PeriodSelector.tsx'
+import type { Period } from './summaryApi.ts'
 import { useSummary } from './useSummary.ts'
 
-export function MonthlySummary() {
-  const [month, setMonth] = useState(getCurrentMonth)
-  const { data: summary, isFetching, refetch } = useSummary(month)
+const getLastWeek = (): DateRange => ({ from: moveUnit('Day', getToday(), -6), to: getToday() })
+
+export function PeriodSummary() {
+  const [period, setPeriod] = useState<Period>('Month')
+  const [date, setDate] = useState(getToday)
+  const [range, setRange] = useState(getLastWeek)
+  // While a date is being typed, the page keeps showing the last valid range.
+  const [validRange, setValidRange] = useState(range)
+  const {
+    data: summary,
+    isFetching,
+    refetch,
+  } = useSummary(
+    period === 'Range'
+      ? { period, ...validRange }
+      : { period, date: getUnitStart(period, date) },
+  )
+
+  const changeRange = (newRange: DateRange) => {
+    setRange(newRange)
+
+    if (Object.keys(getRangeErrors(newRange)).length === 0) {
+      setValidRange(newRange)
+    }
+  }
 
   return (
     <>
-      <MonthSelector month={month} onChange={setMonth} />
+      <PeriodSelector
+        period={period}
+        date={date}
+        range={range}
+        onPeriodChange={setPeriod}
+        onDateChange={(newDate) => period !== 'Range' && setDate(preferToday(period, newDate))}
+        onRangeChange={changeRange}
+      />
       {!summary && !isFetching ? (
         <LoadErrorAlert onRetry={() => refetch()} />
       ) : (
@@ -48,7 +80,7 @@ export function MonthlySummary() {
           </Box>
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }}>
             <ExpensesByCategory summary={summary} />
-            <EvolutionChart summary={summary} />
+            <EvolutionChart period={period} summary={summary} />
           </Box>
         </>
       )}

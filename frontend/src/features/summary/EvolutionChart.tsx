@@ -3,15 +3,26 @@ import { useTheme } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { formatCompactNumber, formatMoney } from '../../utils/money.ts'
-import { formatMonth, formatShortMonth } from '../../utils/month.ts'
+import { formatShortUnit, formatUnit } from '../../utils/dateUnit.ts'
 import { EvolutionTable } from './EvolutionTable.tsx'
-import type { MonthTotals, Summary } from './summaryApi.ts'
+import type { Period, Summary, UnitTotals } from './summaryApi.ts'
 import { SummarySection } from './SummarySection.tsx'
 
-const hasTransactions = ({ income, expenses }: MonthTotals) => income > 0 || expenses > 0
+const hasTransactions = ({ income, expenses }: UnitTotals) => income > 0 || expenses > 0
+
+const titles: Record<Period, string> = {
+  Month: 'Últimos 6 meses',
+  Year: 'Últimos 5 años',
+  Range: 'Evolución',
+}
+
+interface EvolutionChartProps {
+  period: Period
+  summary?: Summary
+}
 
 /** Income is always on the left, so the bars do not depend only on the color. */
-export function EvolutionChart({ summary }: { summary?: Summary }) {
+export function EvolutionChart({ period, summary }: EvolutionChartProps) {
   const { palette, shape } = useTheme()
   const series = [
     { key: 'income', name: 'Ingresos', color: palette.success.main },
@@ -20,10 +31,10 @@ export function EvolutionChart({ summary }: { summary?: Summary }) {
   const axis = { tickLine: false, tick: { fill: palette.text.secondary, fontSize: 12 } }
 
   return (
-    <SummarySection title="Últimos 6 meses" isLoading={!summary}>
+    <SummarySection title={titles[period]} isLoading={!summary}>
       {summary && !summary.evolution.some(hasTransactions) && (
         <Typography color="textSecondary" sx={{ py: 8, textAlign: 'center' }}>
-          Sin movimientos en estos meses
+          Sin movimientos para mostrar
         </Typography>
       )}
       {summary?.evolution.some(hasTransactions) && (
@@ -49,8 +60,8 @@ export function EvolutionChart({ summary }: { summary?: Summary }) {
                 <CartesianGrid vertical={false} stroke={palette.divider} />
                 <XAxis
                   {...axis}
-                  dataKey="month"
-                  tickFormatter={formatShortMonth}
+                  dataKey="from"
+                  tickFormatter={(from) => formatShortUnit(summary.evolutionUnit, from)}
                   axisLine={{ stroke: palette.divider }}
                 />
                 <YAxis {...axis} width="auto" axisLine={false} tickFormatter={formatCompactNumber} />
@@ -58,7 +69,7 @@ export function EvolutionChart({ summary }: { summary?: Summary }) {
                   separator=": "
                   itemSorter={({ dataKey }) => (dataKey === 'income' ? 0 : 1)}
                   formatter={(value) => formatMoney(Number(value))}
-                  labelFormatter={(month) => formatMonth(String(month))}
+                  labelFormatter={(from) => formatUnit(summary.evolutionUnit, String(from))}
                   cursor={{ fill: palette.action.hover, stroke: 'none' }}
                   contentStyle={{ borderRadius: shape.borderRadius, borderColor: palette.divider }}
                   itemStyle={{ color: palette.text.primary }}
@@ -76,7 +87,11 @@ export function EvolutionChart({ summary }: { summary?: Summary }) {
               </BarChart>
             </ResponsiveContainer>
           </Box>
-          <EvolutionTable evolution={summary.evolution} />
+          <EvolutionTable
+            title={titles[period]}
+            unit={summary.evolutionUnit}
+            evolution={summary.evolution}
+          />
         </>
       )}
     </SummarySection>
