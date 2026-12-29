@@ -5,7 +5,13 @@ import { formatMoney, formatPercent } from '../../utils/money.ts'
 import type { Summary } from './summaryApi.ts'
 import { SummarySection } from './SummarySection.tsx'
 
+const VISIBLE_CATEGORIES = 5
+// The visible categories, of 48px each, and the name of the next one to show that the list goes on.
+const LIST_MAX_HEIGHT = 264
+
 export function ExpensesByCategory({ summary }: { summary?: Summary }) {
+  const isScrollable = (summary?.expensesByCategory.length ?? 0) > VISIBLE_CATEGORIES
+
   return (
     <SummarySection title="Gastos por categoría" isLoading={!summary}>
       {summary?.expensesByCategory.length === 0 && (
@@ -13,7 +19,26 @@ export function ExpensesByCategory({ summary }: { summary?: Summary }) {
           Sin gastos en este período
         </Typography>
       )}
-      <Box component="ul" sx={{ display: 'grid', gap: 2, m: 0, p: 0, listStyle: 'none' }}>
+      <Box
+        key={summary && `${summary.from}/${summary.to}`}
+        component="ul"
+        aria-label="Categorías con gastos"
+        // Not every browser lets the keyboard reach a scrollable list on its own.
+        tabIndex={isScrollable ? 0 : undefined}
+        sx={{
+          display: 'grid',
+          gap: 2,
+          m: 0,
+          p: 0,
+          listStyle: 'none',
+          ...(isScrollable && {
+            maxHeight: LIST_MAX_HEIGHT,
+            overflowY: 'auto',
+            pr: 1.5,
+            scrollbarWidth: 'thin',
+          }),
+        }}
+      >
         {summary?.expensesByCategory.map(({ category, amount }) => {
           const share = amount / summary.expenses
 
