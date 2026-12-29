@@ -29,6 +29,7 @@ interface FakeTotals {
   income: number
   expenses: number
   expensesByCategory?: { category: { id: string; name: string } | null; amount: number }[]
+  largestExpenses?: FakeTransaction[]
   comparison?: Comparison
 }
 
@@ -123,6 +124,7 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
       income,
       expenses,
       expensesByCategory = [],
+      largestExpenses = [],
       comparison = null,
     } = totalsOf(query.toString())
     const totals = { from: query.get('from') ?? query.get('date')!, income, expenses }
@@ -135,6 +137,7 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
           : query.get('to'),
       balance: income - expenses,
       expensesByCategory,
+      largestExpenses,
       comparison,
       evolutionUnit: period === 'Range' ? 'Day' : period,
       evolution:

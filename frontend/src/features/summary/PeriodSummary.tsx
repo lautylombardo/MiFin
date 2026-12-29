@@ -13,6 +13,7 @@ import { getRangeErrors, type DateRange } from './dateRange.ts'
 import { EvolutionChart } from './EvolutionChart.tsx'
 import { ExpenseChanges } from './ExpenseChanges.tsx'
 import { ExpensesByCategory } from './ExpensesByCategory.tsx'
+import { LargestExpenses } from './LargestExpenses.tsx'
 import { PeriodSelector } from './PeriodSelector.tsx'
 import type { Period } from './summaryApi.ts'
 import { useSummary } from './useSummary.ts'
@@ -98,6 +99,7 @@ export function PeriodSummary() {
             <ExpensesByCategory summary={summary} />
             <EvolutionChart period={period} summary={summary} />
           </Box>
+          <LargestExpenses summary={summary} />
         </>
       )}
     </>

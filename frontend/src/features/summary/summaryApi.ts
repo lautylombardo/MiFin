@@ -1,5 +1,6 @@
 import { apiClient } from '../../api/apiClient.ts'
 import type { DateUnit } from '../../utils/dateUnit.ts'
+import type { Transaction } from '../transactions/transactionApi.ts'
 import type { DateRange } from './dateRange.ts'
 
 export type Period = 'Month' | 'Year' | 'Range'
@@ -45,6 +46,8 @@ export interface Summary extends UnitTotals {
   balance: number
   /** From the highest amount to the lowest. */
   expensesByCategory: CategoryExpenses[]
+  /** Up to five, from the highest amount to the lowest. */
+  largestExpenses: Transaction[]
   /** Null when the period has not started. */
   comparison: Comparison | null
   /** What each element of the evolution covers. */

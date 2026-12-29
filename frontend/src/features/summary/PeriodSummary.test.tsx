@@ -113,6 +113,36 @@ it('shows how much of the expenses each category has, in the order of the API', 
   }
 })
 
+it('shows the largest expenses, in the order of the API', async () => {
+  const api = openPage()
+  const expense = { type: 'Expense', category: null, description: null }
+  api.setSummary('period=Month&date=2027-01-01', {
+    income: 0,
+    expenses: 1000,
+    largestExpenses: [
+      {
+        ...expense,
+        id: 't1',
+        amount: 900,
+        transactionDate: '2027-01-05',
+        category: { id: 'c1', name: 'Vivienda' },
+        description: 'Alquiler',
+      },
+      { ...expense, id: 't2', amount: 100, transactionDate: '2027-01-10' },
+    ],
+  })
+  renderApp('/')
+
+  const section = within(await screen.findByRole('region', { name: 'Gastos más grandes' }))
+  await section.findByText('Alquiler')
+
+  const rows = section.getAllByRole('listitem').map((row) => row.textContent.replace(/\s/g, ' '))
+  expect(rows).toEqual([
+    'Alquiler05/01/2027 · Vivienda$ 900,00',
+    'Gasto10/01/2027 · Sin categoría$ 100,00',
+  ])
+})
+
 it('shows the evolution of the last six months', async () => {
   openPage()
   renderApp('/')
@@ -134,6 +164,7 @@ it('explains that there is nothing to show', async () => {
   expect(await screen.findByText('Sin gastos en este período')).toBeInTheDocument()
   expect(screen.getByText('Sin movimientos para mostrar')).toBeInTheDocument()
   expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'Gastos más grandes' })).not.toBeInTheDocument()
 })
 
 const choosePeriod = (name: string) => userEvent.click(screen.getByRole('button', { name }))
