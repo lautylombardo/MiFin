@@ -11,18 +11,20 @@ public class TransactionService(MiFinDbContext dbContext) : ITransactionService
     public async Task<IReadOnlyList<TransactionResponse>> GetAllAsync(
         string userId,
         CancellationToken cancellationToken) =>
-        await ToResponse(dbContext.Transactions
-                .Where(transaction => transaction.UserId == userId)
-                .OrderByDescending(transaction => transaction.TransactionDate)
-                .ThenByDescending(transaction => transaction.CreatedAt))
+        await dbContext.Transactions
+            .Where(transaction => transaction.UserId == userId)
+            .OrderByDescending(transaction => transaction.TransactionDate)
+            .ThenByDescending(transaction => transaction.CreatedAt)
+            .ToResponse(dbContext)
             .ToListAsync(cancellationToken);
 
     public Task<TransactionResponse?> GetAsync(
         string userId,
         Guid id,
         CancellationToken cancellationToken) =>
-        ToResponse(dbContext.Transactions
-                .Where(transaction => transaction.Id == id && transaction.UserId == userId))
+        dbContext.Transactions
+            .Where(transaction => transaction.Id == id && transaction.UserId == userId)
+            .ToResponse(dbContext)
             .SingleOrDefaultAsync(cancellationToken);
 
     public async Task<TransactionResult> CreateAsync(
@@ -119,17 +121,4 @@ public class TransactionService(MiFinDbContext dbContext) : ITransactionService
             transaction.TransactionDate,
             category is null ? null : new TransactionCategoryResponse(category.Id, category.Name),
             transaction.Description));
-
-    private IQueryable<TransactionResponse> ToResponse(IQueryable<Transaction> transactions) =>
-        transactions.LeftJoin(
-            dbContext.Categories,
-            transaction => transaction.CategoryId,
-            category => category.Id,
-            (transaction, category) => new TransactionResponse(
-                transaction.Id,
-                transaction.Type,
-                transaction.Amount,
-                transaction.TransactionDate,
-                category == null ? null : new TransactionCategoryResponse(category.Id, category.Name),
-                transaction.Description));
 }

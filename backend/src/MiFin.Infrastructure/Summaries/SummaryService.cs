@@ -3,11 +3,14 @@ using MiFin.Application.Summaries;
 using MiFin.Application.Transactions;
 using MiFin.Domain.Transactions;
 using MiFin.Infrastructure.Persistence;
+using MiFin.Infrastructure.Transactions;
 
 namespace MiFin.Infrastructure.Summaries;
 
 public class SummaryService(MiFinDbContext dbContext) : ISummaryService
 {
+    private const int LargestExpensesCount = 5;
+
     public async Task<SummaryResponse> GetAsync(
         string userId,
         SummaryRange range,
@@ -16,6 +19,7 @@ public class SummaryService(MiFinDbContext dbContext) : ISummaryService
         var days = await GetDailyTotalsAsync(userId, range, cancellationToken);
         var expensesByCategory = await GetExpensesByCategoryAsync(
             userId, range.From, range.To, cancellationToken);
+        var largestExpenses = await GetLargestExpensesAsync(userId, range, cancellationToken);
         var income = GetTotal(days, TransactionType.Income, range.From, range.To);
         var expenses = GetTotal(days, TransactionType.Expense, range.From, range.To);
         var comparison = range.Comparison is null
@@ -29,6 +33,7 @@ public class SummaryService(MiFinDbContext dbContext) : ISummaryService
             expenses,
             income - expenses,
             expensesByCategory,
+            largestExpenses,
             comparison,
             range.Unit,
             GetEvolution(range, days));
@@ -144,6 +149,23 @@ public class SummaryService(MiFinDbContext dbContext) : ISummaryService
                     ? null
                     : new TransactionCategoryResponse(total.Category.Id, total.Category.Name),
                 total.Amount))
+            .ToListAsync(cancellationToken);
+
+    private Task<List<TransactionResponse>> GetLargestExpensesAsync(
+        string userId,
+        SummaryRange range,
+        CancellationToken cancellationToken) =>
+        dbContext.Transactions
+            .Where(transaction =>
+                transaction.UserId == userId
+                && transaction.Type == TransactionType.Expense
+                && transaction.TransactionDate >= range.From
+                && transaction.TransactionDate <= range.To)
+            .OrderByDescending(transaction => transaction.Amount)
+            .ThenByDescending(transaction => transaction.TransactionDate)
+            .ThenByDescending(transaction => transaction.CreatedAt)
+            .Take(LargestExpensesCount)
+            .ToResponse(dbContext)
             .ToListAsync(cancellationToken);
 
     private sealed record DailyTotal(DateOnly Date, TransactionType Type, decimal Amount);

@@ -23,12 +23,13 @@ public class SummaryTests(MiFinApiFactory factory) : IClassFixture<MiFinApiFacto
         var body = await client.GetFromJsonAsync<JsonElement>($"{Url}?period=Month&date=2026-12-15&today=2026-12-15");
 
         Assert.Equal(
-            ["from", "to", "income", "expenses", "balance", "expensesByCategory", "comparison", "evolutionUnit", "evolution"],
+            ["from", "to", "income", "expenses", "balance", "expensesByCategory", "largestExpenses", "comparison", "evolutionUnit", "evolution"],
             body.EnumerateObject().Select(property => property.Name));
         var summary = await GetAsync(client, "period=Month&date=2026-12-15");
         Assert.Equal((new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 31)), (summary.From, summary.To));
         Assert.Equal((0m, 0m, 0m), (summary.Income, summary.Expenses, summary.Balance));
         Assert.Empty(summary.ExpensesByCategory);
+        Assert.Empty(summary.LargestExpenses);
         Assert.All(summary.Evolution, total => Assert.Equal((0m, 0m), (total.Income, total.Expenses)));
     }
 
@@ -84,6 +85,38 @@ public class SummaryTests(MiFinApiFactory factory) : IClassFixture<MiFinApiFacto
             summary.ExpensesByCategory.Select(expenses =>
                 (expenses.Category?.Id, expenses.Category?.Name, expenses.Amount)));
         Assert.Equal(summary.Expenses, summary.ExpensesByCategory.Sum(expenses => expenses.Amount));
+    }
+
+    [Fact]
+    public async Task LargestExpenses_AreTheFiveHighestOfThePeriod()
+    {
+        var client = await RegisterAsync();
+        var otherClient = await RegisterAsync();
+        var food = await CreateCategoryAsync(client, "Comida", "Expense");
+        await CreateAsync(client, "Expense", 30m, "2026-12-31");
+        await CreateAsync(client, "Expense", 10m, "2026-12-20");
+        await CreateAsync(client, "Expense", 50.25m, "2026-12-01", food, "Supermercado");
+        await CreateAsync(client, "Expense", 20m, "2026-12-10");
+        await CreateAsync(client, "Expense", 40m, "2026-12-05");
+        await CreateAsync(client, "Expense", 40m, "2026-12-06");
+        await CreateAsync(client, "Expense", 999m, "2026-11-30");
+        await CreateAsync(client, "Expense", 999m, "2027-01-01");
+        await CreateAsync(client, "Income", 999m, "2026-12-10");
+        await CreateAsync(otherClient, "Expense", 999m, "2026-12-10");
+
+        var expenses = (await GetAsync(client, "period=Month&date=2026-12-15")).LargestExpenses;
+
+        Assert.Equal(
+            [
+                (50.25m, new DateOnly(2026, 12, 1)),
+                (40m, new DateOnly(2026, 12, 6)),
+                (40m, new DateOnly(2026, 12, 5)),
+                (30m, new DateOnly(2026, 12, 31)),
+                (20m, new DateOnly(2026, 12, 10))
+            ],
+            expenses.Select(expense => (expense.Amount, expense.TransactionDate)));
+        Assert.Equal(("Supermercado", "Comida"), (expenses[0].Description, expenses[0].Category?.Name));
+        Assert.Equal((null, null), (expenses[1].Description, expenses[1].Category?.Name));
     }
 
     [Fact]
@@ -317,10 +350,15 @@ public class SummaryTests(MiFinApiFactory factory) : IClassFixture<MiFinApiFacto
     }
 
     private static async Task CreateAsync(
-        HttpClient client, string type, decimal amount, string transactionDate, Guid? categoryId = null)
+        HttpClient client,
+        string type,
+        decimal amount,
+        string transactionDate,
+        Guid? categoryId = null,
+        string? description = null)
     {
         var response = await client.PostAsJsonAsync(
-            "/api/transactions", new { type, amount, transactionDate, categoryId });
+            "/api/transactions", new { type, amount, transactionDate, categoryId, description });
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
 }

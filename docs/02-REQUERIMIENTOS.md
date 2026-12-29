@@ -1,7 +1,7 @@
 # Requisitos del proyecto — mifin
 
 **Estado:** Alcance del MVP confirmado
-**Versión:** 1.6
+**Versión:** 1.7
 **Última actualización:** 2026-12-29
 
 ## 1. Objetivo
@@ -78,6 +78,7 @@ La autenticación se implementará utilizando ASP.NET Core Identity. La verifica
 - **FR-029:** El usuario debe poder consultar un resumen con los ingresos, los gastos y el balance de un mes, de un año o de un rango de fechas.
 - **FR-030:** El sistema debe mostrar un gráfico con la evolución de ingresos y gastos.
 - **FR-032:** El sistema debe comparar los ingresos y los gastos del período con los del anterior, e indicar qué categorías de gasto cambiaron.
+- **FR-033:** El sistema debe mostrar los cinco gastos de mayor importe del período.
 
 ## 4. Requisitos no funcionales
 
