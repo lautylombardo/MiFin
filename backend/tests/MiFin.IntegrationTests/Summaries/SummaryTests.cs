@@ -20,10 +20,10 @@ public class SummaryTests(MiFinApiFactory factory) : IClassFixture<MiFinApiFacto
     {
         var client = await RegisterAsync();
 
-        var body = await client.GetFromJsonAsync<JsonElement>($"{Url}?period=Month&date=2026-12-15");
+        var body = await client.GetFromJsonAsync<JsonElement>($"{Url}?period=Month&date=2026-12-15&today=2026-12-15");
 
         Assert.Equal(
-            ["from", "to", "income", "expenses", "balance", "expensesByCategory", "evolutionUnit", "evolution"],
+            ["from", "to", "income", "expenses", "balance", "expensesByCategory", "comparison", "evolutionUnit", "evolution"],
             body.EnumerateObject().Select(property => property.Name));
         var summary = await GetAsync(client, "period=Month&date=2026-12-15");
         Assert.Equal((new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 31)), (summary.From, summary.To));
@@ -199,19 +199,83 @@ public class SummaryTests(MiFinApiFactory factory) : IClassFixture<MiFinApiFacto
             summary.Evolution);
     }
 
+    [Fact]
+    public async Task Comparison_OfAMonthInProgress_UsesTheSameStretchOfThePreviousOne()
+    {
+        var client = await RegisterAsync();
+        var food = await CreateCategoryAsync(client, "Comida", "Expense");
+        var rent = await CreateCategoryAsync(client, "Alquiler", "Expense");
+        var health = await CreateCategoryAsync(client, "Salud", "Expense");
+        await CreateAsync(client, "Income", 500m, "2026-12-15");
+        await CreateAsync(client, "Expense", 80.50m, "2026-12-01", food);
+        await CreateAsync(client, "Expense", 100m, "2026-12-05", rent);
+        await CreateAsync(client, "Expense", 7m, "2026-12-15");
+        await CreateAsync(client, "Expense", 999m, "2026-12-16", food);
+        await CreateAsync(client, "Income", 400m, "2026-11-01");
+        await CreateAsync(client, "Expense", 50m, "2026-11-15", food);
+        await CreateAsync(client, "Expense", 100m, "2026-11-05", rent);
+        await CreateAsync(client, "Expense", 60m, "2026-11-10", health);
+        await CreateAsync(client, "Expense", 999m, "2026-11-16", health);
+        await CreateAsync(client, "Expense", 999m, "2026-10-31", health);
+
+        var summary = await GetAsync(client, "period=Month&date=2026-12-01", today: "2026-12-15");
+
+        var comparison = summary.Comparison!;
+        Assert.Equal(1186.50m, summary.Expenses);
+        Assert.Equal(
+            (new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 15)), (comparison.From, comparison.To));
+        Assert.Equal(
+            (new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 15)),
+            (comparison.PreviousFrom, comparison.PreviousTo));
+        Assert.Equal((500m, 400m), (comparison.Income, comparison.PreviousIncome));
+        Assert.Equal((187.50m, 210m), (comparison.Expenses, comparison.PreviousExpenses));
+        Assert.Equal(
+            [("Comida", 80.50m, 50m), (null, 7m, 0m), ("Salud", 0m, 60m)],
+            comparison.ExpenseChanges.Select(change =>
+                (change.Category?.Name, change.Amount, change.PreviousAmount)));
+    }
+
+    [Fact]
+    public async Task Comparison_OfARange_UsesTheDaysJustBeforeAndKeepsThemOutOfTheEvolution()
+    {
+        var client = await RegisterAsync();
+        await CreateAsync(client, "Expense", 999m, "2026-10-04");
+        await CreateAsync(client, "Expense", 5m, "2026-10-05");
+        await CreateAsync(client, "Expense", 6m, "2026-11-09");
+        await CreateAsync(client, "Expense", 10m, "2026-11-10");
+        await CreateAsync(client, "Expense", 20m, "2026-12-15");
+
+        var summary = await GetAsync(client, "period=Range&from=2026-11-10&to=2026-12-15");
+
+        Assert.Equal((30m, 11m), (summary.Comparison!.Expenses, summary.Comparison.PreviousExpenses));
+        Assert.Equal([10m, 20m], summary.Evolution.Select(total => total.Expenses));
+    }
+
+    [Fact]
+    public async Task Comparison_OfAPeriodThatHasNotStarted_IsNull()
+    {
+        var client = await RegisterAsync();
+
+        var summary = await GetAsync(client, "period=Month&date=2027-01-01", today: "2026-12-31");
+
+        Assert.Null(summary.Comparison);
+    }
+
     [Theory]
-    [InlineData("", "Period")]
-    [InlineData("?period=Week&date=2026-12-15", "Period")]
-    [InlineData("?period=1&date=2026-12-15", "Period")]
-    [InlineData("?period=Month", "Date")]
-    [InlineData("?period=Month&date=2026-12", "Date")]
-    [InlineData("?period=Year&date=2026-02-30", "Date")]
-    [InlineData("?period=Month&date=1899-12-31", "Date")]
-    [InlineData("?period=Month&date=2101-01-01", "Date")]
-    [InlineData("?period=Range", "From", "To")]
-    [InlineData("?period=Range&from=2026-12-15", "To")]
-    [InlineData("?period=Range&from=0202-12-15&to=2026-12-15", "From")]
-    [InlineData("?period=Range&from=2026-12-15&to=2026-12-14", "To")]
+    [InlineData("", "Today", "Period")]
+    [InlineData("?period=Month&date=2026-12-15", "Today")]
+    [InlineData("?period=Month&date=2026-12-15&today=ayer", "Today")]
+    [InlineData("?period=Week&date=2026-12-15&today=2026-12-15", "Period")]
+    [InlineData("?period=1&date=2026-12-15&today=2026-12-15", "Period")]
+    [InlineData("?period=Month&today=2026-12-15", "Date")]
+    [InlineData("?period=Month&date=2026-12&today=2026-12-15", "Date")]
+    [InlineData("?period=Year&date=2026-02-30&today=2026-12-15", "Date")]
+    [InlineData("?period=Month&date=1899-12-31&today=2026-12-15", "Date")]
+    [InlineData("?period=Month&date=2101-01-01&today=2026-12-15", "Date")]
+    [InlineData("?period=Range&today=2026-12-15", "From", "To")]
+    [InlineData("?period=Range&from=2026-12-15&today=2026-12-15", "To")]
+    [InlineData("?period=Range&from=0202-12-15&to=2026-12-15&today=2026-12-15", "From")]
+    [InlineData("?period=Range&from=2026-12-15&to=2026-12-14&today=2026-12-15", "To")]
     public async Task InvalidParameters_ReturnValidationErrors(string query, params string[] fields)
     {
         var client = await RegisterAsync();
@@ -226,7 +290,7 @@ public class SummaryTests(MiFinApiFactory factory) : IClassFixture<MiFinApiFacto
     [Fact]
     public async Task Summary_WithoutSession_ReturnsUnauthorized()
     {
-        var response = await factory.CreateHttpsClient().GetAsync($"{Url}?period=Month&date=2026-12-15");
+        var response = await factory.CreateHttpsClient().GetAsync($"{Url}?period=Month&date=2026-12-15&today=2026-12-15");
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -241,8 +305,9 @@ public class SummaryTests(MiFinApiFactory factory) : IClassFixture<MiFinApiFacto
         return client;
     }
 
-    private static async Task<SummaryResponse> GetAsync(HttpClient client, string query) =>
-        (await client.GetFromJsonAsync<SummaryResponse>($"{Url}?{query}", JsonOptions))!;
+    private static async Task<SummaryResponse> GetAsync(
+        HttpClient client, string query, string today = "2030-01-01") =>
+        (await client.GetFromJsonAsync<SummaryResponse>($"{Url}?{query}&today={today}", JsonOptions))!;
 
     private static async Task<Guid?> CreateCategoryAsync(HttpClient client, string name, string type)
     {

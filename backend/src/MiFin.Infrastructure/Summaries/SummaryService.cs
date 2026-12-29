@@ -16,8 +16,11 @@ public class SummaryService(MiFinDbContext dbContext) : ISummaryService
         var days = await GetDailyTotalsAsync(userId, range, cancellationToken);
         var expensesByCategory = await GetExpensesByCategoryAsync(
             userId, range.From, range.To, cancellationToken);
-        var income = GetTotal(TransactionType.Income);
-        var expenses = GetTotal(TransactionType.Expense);
+        var income = GetTotal(days, TransactionType.Income, range.From, range.To);
+        var expenses = GetTotal(days, TransactionType.Expense, range.From, range.To);
+        var comparison = range.Comparison is null
+            ? null
+            : await GetComparisonAsync(userId, range.Comparison, days, cancellationToken);
 
         return new SummaryResponse(
             range.From,
@@ -26,22 +29,24 @@ public class SummaryService(MiFinDbContext dbContext) : ISummaryService
             expenses,
             income - expenses,
             expensesByCategory,
+            comparison,
             range.Unit,
             GetEvolution(range, days));
-
-        decimal GetTotal(TransactionType type) => days
-            .Where(day => day.Type == type && day.Date >= range.From)
-            .Sum(day => day.Amount);
     }
 
     private Task<List<DailyTotal>> GetDailyTotalsAsync(
         string userId,
         SummaryRange range,
-        CancellationToken cancellationToken) =>
-        dbContext.Transactions
+        CancellationToken cancellationToken)
+    {
+        var firstDay = range.Comparison?.PreviousFrom < range.EvolutionFrom
+            ? range.Comparison.PreviousFrom
+            : range.EvolutionFrom;
+
+        return dbContext.Transactions
             .Where(transaction =>
                 transaction.UserId == userId
-                && transaction.TransactionDate >= range.EvolutionFrom
+                && transaction.TransactionDate >= firstDay
                 && transaction.TransactionDate <= range.To)
             .GroupBy(transaction => new { transaction.TransactionDate, transaction.Type })
             .Select(group => new DailyTotal(
@@ -49,10 +54,52 @@ public class SummaryService(MiFinDbContext dbContext) : ISummaryService
                 group.Key.Type,
                 group.Sum(transaction => transaction.Amount)))
             .ToListAsync(cancellationToken);
+    }
+
+    private static decimal GetTotal(
+        List<DailyTotal> days, TransactionType type, DateOnly from, DateOnly to) => days
+        .Where(day => day.Type == type && day.Date >= from && day.Date <= to)
+        .Sum(day => day.Amount);
+
+    private async Task<ComparisonResponse> GetComparisonAsync(
+        string userId,
+        ComparisonRange range,
+        List<DailyTotal> days,
+        CancellationToken cancellationToken)
+    {
+        var current = await GetExpensesByCategoryAsync(userId, range.From, range.To, cancellationToken);
+        var previous = await GetExpensesByCategoryAsync(
+            userId, range.PreviousFrom, range.PreviousTo, cancellationToken);
+        var currentAmounts = current.ToLookup(expenses => expenses.Category?.Id, expenses => expenses.Amount);
+        var previousAmounts = previous.ToLookup(expenses => expenses.Category?.Id, expenses => expenses.Amount);
+
+        var changes = current
+            .UnionBy(previous, expenses => expenses.Category?.Id)
+            .Select(expenses => new ExpenseChangeResponse(
+                expenses.Category,
+                currentAmounts[expenses.Category?.Id].Sum(),
+                previousAmounts[expenses.Category?.Id].Sum()))
+            .Where(change => change.Amount != change.PreviousAmount)
+            .OrderByDescending(change => change.Amount - change.PreviousAmount)
+            .ToList();
+
+        return new ComparisonResponse(
+            range.From,
+            range.To,
+            range.PreviousFrom,
+            range.PreviousTo,
+            GetTotal(days, TransactionType.Income, range.From, range.To),
+            GetTotal(days, TransactionType.Income, range.PreviousFrom, range.PreviousTo),
+            GetTotal(days, TransactionType.Expense, range.From, range.To),
+            GetTotal(days, TransactionType.Expense, range.PreviousFrom, range.PreviousTo),
+            changes);
+    }
 
     private static List<UnitTotalsResponse> GetEvolution(SummaryRange range, List<DailyTotal> days)
     {
-        var amounts = days.ToLookup(day => (range.Unit.GetStart(day.Date), day.Type), day => day.Amount);
+        var amounts = days
+            .Where(day => day.Date >= range.EvolutionFrom)
+            .ToLookup(day => (range.Unit.GetStart(day.Date), day.Type), day => day.Amount);
         var evolution = new List<UnitTotalsResponse>();
 
         for (var start = range.Unit.GetStart(range.EvolutionFrom);

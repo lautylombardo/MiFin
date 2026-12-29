@@ -1,7 +1,7 @@
 # MiFin — Decisiones Técnicas
 
 **Estado:** En desarrollo
-**Versión:** 1.8
+**Versión:** 1.9
 **Última actualización:** 2026-12-29
 
 ## 1. Objetivo
@@ -254,6 +254,9 @@ Los totales del resumen los calculará SQL Server, con decimales exactos, y no e
 - El cliente enviará las fechas, porque el servidor puede estar en otra zona horaria.
 - La evolución abarcará los últimos seis meses o los últimos cinco años. En un rango mostrará solo sus fechas: por día hasta 31 días, por mes hasta 24 meses y por año si es más largo.
 - Las fechas estarán entre 1900 y 2100, para limitar el tamaño de la evolución.
+- Un mes o un año terminado se comparará completo con el anterior. Si está en curso, se comparará hasta la fecha actual con el mismo tramo del anterior, para que un mes incompleto no parezca siempre de menor gasto.
+- Un rango se comparará con la misma cantidad de días inmediatamente anteriores.
+- Un período que todavía no empezó no tendrá comparación.
 
 ## 7. Frontend
 

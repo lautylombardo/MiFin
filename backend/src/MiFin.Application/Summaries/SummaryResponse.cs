@@ -5,6 +5,7 @@ namespace MiFin.Application.Summaries;
 /// <param name="To">Last day, included.</param>
 /// <param name="Balance">Income minus expenses of the range, without the initial balance.</param>
 /// <param name="ExpensesByCategory">From the highest amount to the lowest.</param>
+/// <param name="Comparison">Null when the period has not started.</param>
 /// <param name="EvolutionUnit">What each element of the evolution covers.</param>
 /// <param name="Evolution">From the oldest to the newest, including the empty ones.</param>
 public record SummaryResponse(
@@ -14,6 +15,7 @@ public record SummaryResponse(
     decimal Expenses,
     decimal Balance,
     IReadOnlyList<CategoryExpensesResponse> ExpensesByCategory,
+    ComparisonResponse? Comparison,
     SummaryUnit EvolutionUnit,
     IReadOnlyList<UnitTotalsResponse> Evolution);
 

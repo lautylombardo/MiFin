@@ -26,34 +26,39 @@ public static class SummaryEndpoints
     /// <param name="date">Any day of the month or year, as yyyy-MM-dd.</param>
     /// <param name="from">First day of the range, as yyyy-MM-dd.</param>
     /// <param name="to">Last day of the range, included, as yyyy-MM-dd.</param>
+    /// <param name="today">
+    /// Current date of the user, as yyyy-MM-dd. The server can be in another time zone.
+    /// </param>
     private static async Task<Results<Ok<SummaryResponse>, ValidationProblem>> GetAsync(
         string? period,
         string? date,
         string? from,
         string? to,
+        string? today,
         ClaimsPrincipal user,
         ISummaryService summaryService,
         CancellationToken cancellationToken)
     {
         var errors = new Dictionary<string, string[]>();
+        var currentDate = ReadDate("Today", today);
         SummaryRange? range = null;
 
         switch (period)
         {
             case "Month":
-                range = SummaryRange.ForMonth(ReadDate("Date", date));
+                range = SummaryRange.ForMonth(ReadDate("Date", date), currentDate);
                 break;
             case "Year":
-                range = SummaryRange.ForYear(ReadDate("Date", date));
+                range = SummaryRange.ForYear(ReadDate("Date", date), currentDate);
                 break;
             case "Range":
                 var (first, last) = (ReadDate("From", from), ReadDate("To", to));
-                if (errors.Count == 0 && first > last)
+                if (!errors.ContainsKey("From") && !errors.ContainsKey("To") && first > last)
                 {
                     errors["To"] = ["The last date cannot be before the first one."];
                 }
 
-                range = SummaryRange.ForDates(first, last);
+                range = SummaryRange.ForDates(first, last, currentDate);
                 break;
             default:
                 errors["Period"] = ["The period must be Month, Year, or Range."];

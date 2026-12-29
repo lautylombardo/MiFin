@@ -1,6 +1,6 @@
 # MiFin — Project Context
 
-**Version:** 1.17
+**Version:** 1.18
 **Last updated:** 2026-12-29
 
 ## Project Summary
@@ -172,7 +172,7 @@ Done:
 - Transactions API. `/api/transactions` lists, returns, creates, replaces, and deletes transactions. The list is complete, without pages, and sorted by date and creation, newest first. A category that cannot be used returns the same 400 for every reason. A transaction can keep its inactive category (BR-013).
 - Transactions page. A single list, sorted in the browser by date or by amount without sign, with one dialog to create and edit, and a confirmation to delete. There is no detail view (FR-021, DEC-024). Every change refreshes the list and the account balance.
 - Search and filters. They run in the browser, because the API returns the full list. The search covers only the description and ignores case and accents (DEC-037). The panel filters by type, category (including inactive ones and "no category"), and date range.
-- Summary API. `GET /api/summary` accepts `period=Month` or `Year` with `date`, or `period=Range` with `from` and `to`. It returns the income, expenses, and balance, the expenses by category, and the evolution, whose unit (day, month, or year) depends on the period. `SummaryRange` holds those rules. SQL Server calculates the daily totals. The balance of the period excludes the initial balance, and the current balance comes from `/api/account` (DEC-042).
+- Summary API. `GET /api/summary` accepts `period=Month` or `Year` with `date`, or `period=Range` with `from` and `to`. It returns the income, expenses, and balance, the expenses by category, the comparison with the previous period, and the evolution, whose unit (day, month, or year) depends on the period. It requires `today`, because a period in progress is compared with the same stretch of the previous one. `SummaryRange` holds those rules. SQL Server calculates the daily totals. The balance of the period excludes the initial balance, and the current balance comes from `/api/account` (DEC-042).
 - Dashboard, on the home page. It shows the current balance, and for the selected period (a range of dates, a month, or a year) its income, expenses, and balance, the expenses by category, and a Recharts chart of the evolution with a hidden table for screen readers. It also shows the user's email (FR-004).
 
 Known limitations:

@@ -18,12 +18,15 @@ public static class SummaryUnitExtensions
         _ => throw new ArgumentOutOfRangeException(nameof(unit))
     };
 
-    /// <summary>Moves the start of a unit forward, or backward with a negative count.</summary>
-    public static DateOnly Move(this SummaryUnit unit, DateOnly start, int count) => unit switch
+    /// <summary>
+    /// Moves a date forward, or backward with a negative count. If the day does not exist in the new
+    /// month, it uses the last one.
+    /// </summary>
+    public static DateOnly Move(this SummaryUnit unit, DateOnly date, int count) => unit switch
     {
-        SummaryUnit.Day => start.AddDays(count),
-        SummaryUnit.Month => start.AddMonths(count),
-        SummaryUnit.Year => start.AddYears(count),
+        SummaryUnit.Day => date.AddDays(count),
+        SummaryUnit.Month => date.AddMonths(count),
+        SummaryUnit.Year => date.AddYears(count),
         _ => throw new ArgumentOutOfRangeException(nameof(unit))
     };
 }
