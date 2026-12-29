@@ -1,4 +1,5 @@
 import { vi } from 'vitest'
+import { addMonths } from '../utils/month.ts'
 
 interface ReceivedRequest {
   method: string
@@ -23,6 +24,12 @@ interface FakeTransaction {
   description: string | null
 }
 
+interface FakeMonthTotals {
+  income: number
+  expenses: number
+  expensesByCategory?: { category: { id: string; name: string } | null; amount: number }[]
+}
+
 interface FakeUser {
   id: string
   email: string
@@ -36,6 +43,7 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
   let account = { name: 'Cuenta personal', initialBalance: 1500.5, currentBalance: 2300.25 }
   let categories: FakeCategory[] = []
   let transactions: FakeTransaction[] = []
+  const monthTotals = new Map<string, FakeMonthTotals>()
   let failure: (() => Response) | undefined
   const overrides = new Map<string, () => Response | Promise<Response>>()
 
@@ -104,6 +112,21 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
     return json(id ? 200 : 201, saved)
   }
 
+  const getSummary = (month: string) => {
+    const totalsOf = (month: string) => {
+      const { income, expenses } = monthTotals.get(month) ?? { income: 0, expenses: 0 }
+      return { month, income, expenses }
+    }
+    const totals = totalsOf(month)
+
+    return {
+      ...totals,
+      balance: totals.income - totals.expenses,
+      expensesByCategory: monthTotals.get(month)?.expensesByCategory ?? [],
+      evolution: [-5, -4, -3, -2, -1, 0].map((offset) => totalsOf(addMonths(month, offset))),
+    }
+  }
+
   const handle = (request: ReceivedRequest): Response | Promise<Response> => {
     if (failure) {
       return failure()
@@ -127,6 +150,11 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
 
     if (request.method === 'GET' && request.path === '/api/transactions' && user) {
       return json(200, transactions)
+    }
+
+    if (request.path.startsWith('/api/summary?month=') && user) {
+      const override = overrides.get(request.path)
+      return override ? override() : json(200, getSummary(request.path.split('=')[1]))
     }
 
     if (request.method === 'GET') {
@@ -196,11 +224,14 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
     setTransactions: (newTransactions: FakeTransaction[]) => {
       transactions = newTransactions
     },
+    setMonthTotals: (month: string, totals: FakeMonthTotals) => {
+      monthTotals.set(month, totals)
+    },
     switchUser: (newUser: FakeUser) => {
       session++
       user = newUser
     },
-    /** Changes the response of a write, or restores it if no response is given. */
+    /** Changes the response of a write or a summary, or restores it if no response is given. */
     respondTo: (path: string, response?: () => Response | Promise<Response>) => {
       if (response) {
         overrides.set(path, response)

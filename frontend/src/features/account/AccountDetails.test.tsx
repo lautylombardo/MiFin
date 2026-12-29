@@ -151,8 +151,8 @@ it('keeps what the user typed when saving fails, and allows trying again', async
 
 it('allows trying again when the account cannot be loaded', async () => {
   const api = stubFakeApi(ana)
-  const { router } = renderApp('/')
-  await screen.findByRole('heading', { name: 'Inicio' })
+  const { router } = renderApp('/categorias')
+  await screen.findByRole('heading', { name: 'Categorías' })
   api.failWith(() => new Response(null, { status: 500 }))
   await router.navigate('/cuenta')
 

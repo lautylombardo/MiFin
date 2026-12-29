@@ -1,8 +1,8 @@
 # MiFin — Decisiones Técnicas
 
 **Estado:** En desarrollo
-**Versión:** 1.7
-**Última actualización:** 2026-12-28
+**Versión:** 1.8
+**Última actualización:** 2026-12-29
 
 ## 1. Objetivo
 
@@ -244,6 +244,15 @@ No se implementará eliminación lógica durante el MVP.
 **DEC-037 — Búsqueda de movimientos**
 
 La búsqueda de texto operará exclusivamente sobre la descripción. Los filtros por fechas, categoría y tipo serán independientes de ella.
+
+**DEC-042 — Resúmenes mensuales**
+
+Los totales del resumen los calculará SQL Server, con decimales exactos, y no el navegador.
+
+- El período será siempre un mes completo. Un rango libre complicaría la pantalla y el gráfico sin una necesidad concreta.
+- El balance del mes será la diferencia entre ingresos y gastos, sin el saldo inicial.
+- El cliente enviará el mes, porque el servidor puede estar en otra zona horaria.
+- La evolución abarcará seis meses y terminará en el elegido.
 
 ## 7. Frontend
 

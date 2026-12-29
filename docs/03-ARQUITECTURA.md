@@ -1,7 +1,7 @@
 # Arquitectura del proyecto — mifin
 
 **Estado:** En desarrollo
-**Versión:** 1.7
+**Versión:** 1.8
 **Última actualización:** 2026-12-29
 
 ## 1. Visión general
@@ -263,6 +263,8 @@ Las secciones son Inicio (`/`), Movimientos (`/movimientos`), Categorías (`/cat
 - Recharts: visualizaciones del dashboard.
 
 La sección de movimientos reúne ingresos y gastos en una única lista, que se ordena, se busca y se filtra en el navegador porque la API la devuelve completa. El alta y la edición se realizan mediante el mismo diálogo, que también permite consultar todos los datos (DEC-024).
+
+La página de inicio es el dashboard. Muestra el saldo actual y el resumen del mes elegido, cuyos totales calcula la API (DEC-042).
 
 ## 9. Estrategia de desarrollo
 

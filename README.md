@@ -16,6 +16,7 @@ En desarrollo. Todavía no hay una versión utilizable.
 | Cuenta personal y categorías (fase 4) | Completada |
 | Registro y administración de movimientos (fase 5) | Completada |
 | Historial, búsqueda y filtros (fase 6) | Completada |
+| Dashboard y resúmenes (fase 7) | Completada |
 
 Funcionalidad disponible en la API:
 
@@ -29,7 +30,7 @@ Funcionalidad disponible en la API:
 - **Movimientos** (`/api/transactions`): permite crear, consultar, modificar y eliminar ingresos y gastos. Requiere una sesión iniciada.
 - **Resumen mensual** (`GET /api/summary?month=2026-12`): devuelve los ingresos, los gastos y el balance de un mes, los gastos por categoría y la evolución de los últimos 6 meses. Requiere una sesión iniciada.
 
-Estas funciones también están disponibles en la interfaz web, excepto el resumen mensual. La lista de movimientos se puede ordenar, buscar por descripción y filtrar por tipo, categoría y fechas. El próximo objetivo es el dashboard que mostrará los resúmenes.
+Estas funciones también están disponibles en la interfaz web. La página de inicio muestra el saldo actual y el resumen del mes elegido, con sus gráficos. La lista de movimientos se puede ordenar, buscar por descripción y filtrar por tipo, categoría y fechas. El próximo objetivo es mejorar la calidad y automatizar las comprobaciones.
 
 El plan completo está en el [roadmap](docs/05-ROADMAP.md).
 
