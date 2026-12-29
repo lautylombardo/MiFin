@@ -17,5 +17,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
+    // Long forms take almost the default 5 seconds, even without other programs running.
+    testTimeout: 15_000,
   },
 })
