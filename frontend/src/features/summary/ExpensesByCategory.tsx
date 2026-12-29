@@ -1,14 +1,9 @@
 import Box from '@mui/material/Box'
 import LinearProgress from '@mui/material/LinearProgress'
 import Typography from '@mui/material/Typography'
-import { formatMoney } from '../../utils/money.ts'
+import { formatMoney, formatPercent } from '../../utils/money.ts'
 import type { Summary } from './summaryApi.ts'
 import { SummarySection } from './SummarySection.tsx'
-
-const percentFormat = new Intl.NumberFormat('es-AR', { style: 'percent' })
-
-const formatShare = (share: number): string =>
-  share < 0.01 ? `< ${percentFormat.format(0.01)}` : percentFormat.format(share)
 
 export function ExpensesByCategory({ summary }: { summary?: Summary }) {
   return (
@@ -36,7 +31,7 @@ export function ExpensesByCategory({ summary }: { summary?: Summary }) {
                   color="textSecondary"
                   sx={{ minWidth: 40, textAlign: 'right' }}
                 >
-                  {formatShare(share)}
+                  {formatPercent(share)}
                 </Typography>
               </Box>
               <LinearProgress

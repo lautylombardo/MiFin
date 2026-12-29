@@ -1,7 +1,7 @@
 # MiFin — Development Roadmap
 
 **Estado:** En desarrollo
-**Versión:** 1.13
+**Versión:** 1.14
 **Última actualización:** 2026-12-29
 
 ## Objetivo
@@ -151,7 +151,7 @@ Tareas:
 - [x] Mostrar la distribución de gastos por categoría.
 - [x] Mostrar el gráfico de evolución de ingresos y gastos.
 - [x] Permitir consultar distintos meses, años y rangos de fechas.
-- [ ] Comparar el período con el anterior y mostrar qué categorías cambiaron.
+- [x] Comparar el período con el anterior y mostrar qué categorías cambiaron.
 - [ ] Mostrar los gastos más grandes del período.
 
 **Resultado esperado:** dashboard con información financiera resumida y útil para el control personal.

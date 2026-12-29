@@ -3,6 +3,7 @@ const compactFormat = new Intl.NumberFormat('es-AR', {
   notation: 'compact',
   maximumFractionDigits: 2,
 })
+const percentFormat = new Intl.NumberFormat('es-AR', { style: 'percent' })
 const inputFormat = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2 })
 
 // 1234 | 1234,5 | 1.234,56
@@ -20,6 +21,10 @@ export function formatSignedMoney(value: number): string {
 
 /** For the axis of a chart: 850 k, 1,05 M. */
 export const formatCompactNumber = (value: number): string => compactFormat.format(value)
+
+/** Without decimals. The value is a share: 0.18 is 18%. */
+export const formatPercent = (share: number): string =>
+  share > 0 && share < 0.01 ? `< ${percentFormat.format(0.01)}` : percentFormat.format(share)
 
 /** Same format without the currency symbol, to edit the value. */
 export const formatMoneyInput = (value: number): string => inputFormat.format(value)

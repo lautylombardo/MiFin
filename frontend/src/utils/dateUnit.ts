@@ -74,3 +74,7 @@ export function formatShortUnit(unit: DateUnit, date: string): string {
       return date.slice(0, 4)
   }
 }
+
+/** Days between two dates, including both. */
+export const countDays = (from: string, to: string): number =>
+  Math.round((toDate(to).getTime() - toDate(from).getTime()) / 86_400_000) + 1

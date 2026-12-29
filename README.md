@@ -30,7 +30,7 @@ Funcionalidad disponible en la API:
 - **Movimientos** (`/api/transactions`): permite crear, consultar, modificar y eliminar ingresos y gastos. Requiere una sesión iniciada.
 - **Resumen** (`GET /api/summary?period=Month&date=2026-12-01&today=2026-12-29`): devuelve los ingresos, los gastos y el balance de un mes, un año o un rango de fechas, los gastos por categoría, la comparación con el período anterior y la evolución. Requiere una sesión iniciada.
 
-Estas funciones también están disponibles en la interfaz web. La página de inicio muestra el saldo actual y el resumen de un mes, un año o un rango de fechas, con sus gráficos. La lista de movimientos se puede ordenar, buscar por descripción y filtrar por tipo, categoría y fechas. El próximo objetivo es comparar los gastos con los del período anterior.
+Estas funciones también están disponibles en la interfaz web. La página de inicio muestra el saldo actual y el resumen de un mes, un año o un rango de fechas, con sus gráficos y la comparación con el período anterior. La lista de movimientos se puede ordenar, buscar por descripción y filtrar por tipo, categoría y fechas. El próximo objetivo es mostrar los gastos más grandes del período.
 
 El plan completo está en el [roadmap](docs/05-ROADMAP.md).
 

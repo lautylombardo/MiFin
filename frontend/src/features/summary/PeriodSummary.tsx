@@ -8,8 +8,10 @@ import { LoadErrorAlert } from '../../components/LoadErrorAlert.tsx'
 import { formatMoney, formatSignedMoney } from '../../utils/money.ts'
 import { getToday } from '../../utils/date.ts'
 import { getUnitStart, moveUnit, preferToday } from '../../utils/dateUnit.ts'
+import { describeChange, describePrevious } from './comparisonText.ts'
 import { getRangeErrors, type DateRange } from './dateRange.ts'
 import { EvolutionChart } from './EvolutionChart.tsx'
+import { ExpenseChanges } from './ExpenseChanges.tsx'
 import { ExpensesByCategory } from './ExpensesByCategory.tsx'
 import { PeriodSelector } from './PeriodSelector.tsx'
 import type { Period } from './summaryApi.ts'
@@ -41,6 +43,9 @@ export function PeriodSummary() {
     }
   }
 
+  const comparison = summary?.comparison
+  const previous = summary && comparison ? describePrevious(period, { ...summary, comparison }) : ''
+
   return (
     <>
       <PeriodSelector
@@ -66,11 +71,21 @@ export function PeriodSummary() {
               label="Ingresos"
               icon={<ArrowUpwardIcon fontSize="small" sx={{ color: 'success.main' }} />}
               value={summary && formatMoney(summary.income)}
+              detail={
+                comparison
+                  ? describeChange(comparison.income, comparison.previousIncome, previous)
+                  : ''
+              }
             />
             <AmountCard
               label="Gastos"
               icon={<ArrowDownwardIcon fontSize="small" sx={{ color: 'error.main' }} />}
               value={summary && formatMoney(summary.expenses)}
+              detail={
+                comparison
+                  ? describeChange(comparison.expenses, comparison.previousExpenses, previous)
+                  : ''
+              }
             />
             <AmountCard
               label="Balance"
@@ -78,6 +93,7 @@ export function PeriodSummary() {
               value={summary && formatSignedMoney(summary.balance)}
             />
           </Box>
+          <ExpenseChanges period={period} summary={summary} />
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }}>
             <ExpensesByCategory summary={summary} />
             <EvolutionChart period={period} summary={summary} />

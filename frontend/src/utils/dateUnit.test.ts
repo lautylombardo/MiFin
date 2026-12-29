@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { formatShortUnit, formatUnit, moveUnit, preferToday } from './dateUnit.ts'
+import { countDays, formatShortUnit, formatUnit, moveUnit, preferToday } from './dateUnit.ts'
 
 afterEach(() => {
   vi.useRealTimers()
@@ -29,4 +29,12 @@ it('prefers today in the current unit', () => {
 
   expect(preferToday('Year', '2026-01-01')).toBe('2026-12-29')
   expect(preferToday('Year', '2025-06-20')).toBe('2025-01-01')
+})
+
+it.each([
+  ['2026-12-29', '2026-12-29', 1],
+  ['2026-12-25', '2027-01-02', 9],
+  ['2028-02-01', '2028-03-01', 30],
+])('counts the days from %s to %s', (from, to, expected) => {
+  expect(countDays(from, to)).toBe(expected)
 })

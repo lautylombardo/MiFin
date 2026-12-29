@@ -9,10 +9,12 @@ interface AmountCardProps {
   icon?: ReactNode
   /** Already formatted. Without it, the card shows that it is loading. */
   value?: string
+  /** Small text below the amount. An empty one keeps its space while it loads. */
+  detail?: string
   size?: 'medium' | 'large'
 }
 
-export function AmountCard({ label, icon, value, size = 'medium' }: AmountCardProps) {
+export function AmountCard({ label, icon, value, detail, size = 'medium' }: AmountCardProps) {
   return (
     <Paper variant="outlined" role="group" aria-label={label} sx={{ p: 2 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
@@ -34,6 +36,11 @@ export function AmountCard({ label, icon, value, size = 'medium' }: AmountCardPr
           />
         )}
       </Typography>
+      {detail !== undefined && (
+        <Typography variant="body2" color="textSecondary" sx={{ mt: 0.5, minHeight: '1lh' }}>
+          {detail}
+        </Typography>
+      )}
     </Paper>
   )
 }

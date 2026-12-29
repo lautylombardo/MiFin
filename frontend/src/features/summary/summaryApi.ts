@@ -21,17 +21,38 @@ export interface CategoryExpenses {
   amount: number
 }
 
+export interface ExpenseChange extends CategoryExpenses {
+  previousAmount: number
+}
+
+export interface Comparison {
+  /** The dates of both sides, all included. */
+  from: string
+  to: string
+  previousFrom: string
+  previousTo: string
+  income: number
+  previousIncome: number
+  expenses: number
+  previousExpenses: number
+  /** Only the categories that changed, from the highest increase to the highest decrease. */
+  expenseChanges: ExpenseChange[]
+}
+
 export interface Summary extends UnitTotals {
   /** Last day, included. */
   to: string
   balance: number
   /** From the highest amount to the lowest. */
   expensesByCategory: CategoryExpenses[]
+  /** Null when the period has not started. */
+  comparison: Comparison | null
   /** What each element of the evolution covers. */
   evolutionUnit: DateUnit
   /** From the oldest to the newest. */
   evolution: UnitTotals[]
 }
 
-export const getSummary = (query: SummaryQuery) =>
-  apiClient.get<Summary>(`/api/summary?${new URLSearchParams({ ...query })}`)
+/** Today is needed to compare a period in progress up to the same day. */
+export const getSummary = (query: SummaryQuery, today: string) =>
+  apiClient.get<Summary>(`/api/summary?${new URLSearchParams({ ...query, today })}`)

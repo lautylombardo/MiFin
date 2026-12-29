@@ -1,4 +1,5 @@
 import { vi } from 'vitest'
+import type { Comparison } from '../features/summary/summaryApi.ts'
 import { moveUnit } from '../utils/dateUnit.ts'
 
 interface ReceivedRequest {
@@ -28,6 +29,7 @@ interface FakeTotals {
   income: number
   expenses: number
   expensesByCategory?: { category: { id: string; name: string } | null; amount: number }[]
+  comparison?: Comparison
 }
 
 interface FakeUser {
@@ -115,16 +117,25 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
   const getSummary = (path: string) => {
     const query = new URLSearchParams(path.split('?')[1])
     const period = query.get('period')
-    const totalsOf = (query: string) =>
+    const totalsOf = (query: string): FakeTotals =>
       summaryTotals.get(query) ?? { income: 0, expenses: 0, expensesByCategory: [] }
-    const { income, expenses, expensesByCategory = [] } = totalsOf(query.toString())
+    const {
+      income,
+      expenses,
+      expensesByCategory = [],
+      comparison = null,
+    } = totalsOf(query.toString())
     const totals = { from: query.get('from') ?? query.get('date')!, income, expenses }
 
     return {
       ...totals,
-      to: query.get('to') ?? totals.from,
+      to:
+        period === 'Month' || period === 'Year'
+          ? moveUnit('Day', moveUnit(period, totals.from, 1), -1)
+          : query.get('to'),
       balance: income - expenses,
       expensesByCategory,
+      comparison,
       evolutionUnit: period === 'Range' ? 'Day' : period,
       evolution:
         period === 'Month' || period === 'Year'
@@ -163,8 +174,10 @@ export function stubFakeApi(initialUser: FakeUser | null = null) {
     }
 
     if (request.path.startsWith('/api/summary?') && user) {
-      const override = overrides.get(request.path)
-      return override ? override() : json(200, getSummary(request.path))
+      // The tests identify a summary without the current date.
+      const path = request.path.replace(/&today=[\d-]+$/, '')
+      const override = overrides.get(path)
+      return override ? override() : json(200, getSummary(path))
     }
 
     if (request.method === 'GET') {

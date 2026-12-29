@@ -147,7 +147,7 @@ The approved schema is defined in `docs/04-DISEÑO-BASE-DE-DATOS.md`.
 
 ## Current State
 
-Phases 1 (project setup), 2 (authentication, user, and personal account), 3 (visual structure and navigation), 4 (personal account and categories), 5 (transactions), and 6 (search and filters) are complete. Phase 7 (dashboard and summaries) is in progress: the comparison with the previous period and the largest expenses are missing.
+Phases 1 (project setup), 2 (authentication, user, and personal account), 3 (visual structure and navigation), 4 (personal account and categories), 5 (transactions), and 6 (search and filters) are complete. Phase 7 (dashboard and summaries) is in progress: the largest expenses are missing.
 
 Done:
 
@@ -173,7 +173,7 @@ Done:
 - Transactions page. A single list, sorted in the browser by date or by amount without sign, with one dialog to create and edit, and a confirmation to delete. There is no detail view (FR-021, DEC-024). Every change refreshes the list and the account balance.
 - Search and filters. They run in the browser, because the API returns the full list. The search covers only the description and ignores case and accents (DEC-037). The panel filters by type, category (including inactive ones and "no category"), and date range.
 - Summary API. `GET /api/summary` accepts `period=Month` or `Year` with `date`, or `period=Range` with `from` and `to`. It returns the income, expenses, and balance, the expenses by category, the comparison with the previous period, and the evolution, whose unit (day, month, or year) depends on the period. It requires `today`, because a period in progress is compared with the same stretch of the previous one. `SummaryRange` holds those rules. SQL Server calculates the daily totals. The balance of the period excludes the initial balance, and the current balance comes from `/api/account` (DEC-042).
-- Dashboard, on the home page. It shows the current balance, and for the selected period (a range of dates, a month, or a year) its income, expenses, and balance, the expenses by category, and a Recharts chart of the evolution with a hidden table for screen readers. It also shows the user's email (FR-004).
+- Dashboard, on the home page. It shows the current balance, and for the selected period (a range of dates, a month, or a year) its income, expenses, and balance, how they and the expenses of each category changed from the previous period, the expenses by category, and a Recharts chart of the evolution with a hidden table for screen readers. It also shows the user's email (FR-004).
 
 Known limitations:
 
@@ -184,10 +184,7 @@ Known limitations:
 
 ## Next Milestone
 
-Phase 7, dashboard and summaries:
-
-1. Compare the period with the previous one, and show which categories changed. A period in progress is compared with the same stretch of the previous one.
-2. Show the largest expenses of the period.
+Phase 7, dashboard and summaries: show the largest expenses of the period.
 
 Then, phase 8, quality and automation:
 

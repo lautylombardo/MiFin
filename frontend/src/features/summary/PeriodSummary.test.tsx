@@ -209,3 +209,80 @@ it('always keeps a period chosen', async () => {
 
   expect(screen.getByRole('button', { name: 'Mes' })).toHaveAttribute('aria-pressed', 'true')
 })
+
+const january = {
+  from: '2027-01-01',
+  to: '2027-01-15',
+  previousFrom: '2026-12-01',
+  previousTo: '2026-12-15',
+  income: 1000,
+  previousIncome: 2000,
+  expenses: 1500,
+  previousExpenses: 1200,
+}
+const change = (name: string, amount: number, previousAmount: number) => ({
+  category: { id: name, name },
+  amount,
+  previousAmount,
+})
+
+it('compares the month in progress and shows the three highest changes of each kind', async () => {
+  const api = openPage()
+  api.setSummary('period=Month&date=2027-01-01', {
+    income: 1000,
+    expenses: 1500,
+    comparison: {
+      ...january,
+      expenseChanges: [
+        change('Alquiler', 900, 100),
+        { category: null, amount: 200, previousAmount: 0 },
+        change('Comida', 150, 50),
+        change('Libros', 60, 50),
+        change('Regalos', 0, 10),
+        change('Salud', 0, 50),
+        change('Ropa', 0, 150),
+        change('Viajes', 190, 790),
+      ],
+    },
+  })
+  renderApp('/')
+
+  const section = within(await screen.findByRole('region', { name: 'Qué cambió' }))
+  expect(
+    await section.findByText('Gastaste $ 300,00 más que a esta altura de diciembre.'),
+  ).toBeInTheDocument()
+  const texts = (name: string) =>
+    within(section.getByRole('list', { name }))
+      .getAllByRole('listitem')
+      .map((row) => row.textContent.replace(/\s/g, ' '))
+  expect(texts('Gastaste más en')).toEqual([
+    'Alquiler+ $ 800,00',
+    'Sin categoría+ $ 200,00',
+    'Comida+ $ 100,00',
+  ])
+  expect(texts('Gastaste menos en')).toEqual([
+    'Viajes− $ 600,00',
+    'Ropa− $ 150,00',
+    'Salud− $ 50,00',
+  ])
+  expect(card('Ingresos').getByText('50% menos que a esta altura de diciembre')).toBeInTheDocument()
+  expect(card('Gastos').getByText('25% más que a esta altura de diciembre')).toBeInTheDocument()
+})
+
+it('explains when there is nothing to compare', async () => {
+  const api = openPage()
+  api.setSummary('period=Month&date=2027-01-01', {
+    income: 1000,
+    expenses: 1500,
+    comparison: { ...january, previousExpenses: 0, expenseChanges: [change('Comida', 1500, 0)] },
+  })
+  renderApp('/')
+
+  expect(
+    await screen.findByText('No hay gastos a esta altura de diciembre para comparar.'),
+  ).toBeInTheDocument()
+
+  await userEvent.click(screen.getByRole('button', { name: 'Mes siguiente' }))
+
+  expect(await screen.findByText('Este período todavía no empezó.')).toBeInTheDocument()
+})
