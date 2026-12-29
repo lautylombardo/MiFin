@@ -34,7 +34,7 @@ export function CategoryGroup({ type, title, categories, ...actions }: CategoryG
   const inactive = sorted.filter(({ isActive }) => !isActive)
 
   return (
-    <Paper variant="outlined" sx={{ overflow: 'hidden' }}>
+    <Paper variant="outlined">
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 2, py: 1.5 }}>
         <Icon fontSize="small" sx={{ color }} />
         <Typography component="h2" variant="subtitle1" sx={{ fontWeight: 600, flexGrow: 1 }}>

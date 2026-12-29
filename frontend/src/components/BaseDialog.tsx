@@ -30,11 +30,9 @@ export function BaseDialog({
 
   const content = (
     <>
-      <DialogTitle id={titleId} variant="h5">
-        {title}
-      </DialogTitle>
+      <DialogTitle id={titleId}>{title}</DialogTitle>
       <DialogContent>{children}</DialogContent>
-      <DialogActions sx={{ justifyContent: 'center', gap: 1 }}>{actions}</DialogActions>
+      <DialogActions>{actions}</DialogActions>
     </>
   )
 
@@ -43,7 +41,6 @@ export function BaseDialog({
       open
       fullWidth
       maxWidth="xs"
-      slotProps={{ paper: { sx: { p: 2, textAlign: 'center' } } }}
       onClose={isPending ? undefined : onClose}
       aria-labelledby={titleId}
       aria-describedby={descriptionId}

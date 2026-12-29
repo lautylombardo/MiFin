@@ -248,7 +248,7 @@ Las secciones son Inicio (`/`), Movimientos (`/movimientos`), Categorías (`/cat
 ### Organización del código
 
 - `api/`: cliente HTTP centralizado y manejo del token CSRF. Toda comunicación con la API pasa por él.
-- `app/`: configuración general, como el tema, las rutas y TanStack Query.
+- `app/`: configuración general, como el tema, las rutas y TanStack Query. `theme.ts` reúne los estilos generales; los propios de una pantalla quedan en su componente.
 - `components/`: componentes visuales reutilizables.
 - `features/`: funcionalidades, con sus llamadas a la API y sus hooks.
 - `pages/`: páginas asociadas a las rutas.

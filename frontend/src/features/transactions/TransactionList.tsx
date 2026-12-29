@@ -62,7 +62,7 @@ export function TransactionList() {
           ))}
         </TextField>
       </Box>
-      <Paper variant="outlined" sx={{ overflow: 'hidden' }}>
+      <Paper variant="outlined">
         <List
           disablePadding
           aria-label="Movimientos"
