@@ -234,6 +234,9 @@ Learning comments help the developer understand new code while reviewing it. The
 
 ### Commits
 
+- The developer makes every commit manually. Never run `git commit` or `git push`.
+- When a part of the development is finished and needs a commit, say so and include a brief description of it: what it contains, its files, and a suggested message. The developer decides whether to make it.
+- If the developer decides to make it, remove the learning comments, run the checks again, and give the commands to run.
 - When a feature changes both the backend and the frontend, commit them separately: first the backend, then the frontend.
 - Each commit must build and pass its tests without the following ones.
 - Include each documentation change in the commit it describes. Update the README, roadmap, and `PROJECT-CONTEXT.md` in the commit that completes the feature.
