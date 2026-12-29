@@ -245,14 +245,15 @@ No se implementará eliminación lógica durante el MVP.
 
 La búsqueda de texto operará exclusivamente sobre la descripción. Los filtros por fechas, categoría y tipo serán independientes de ella.
 
-**DEC-042 — Resúmenes mensuales**
+**DEC-042 — Resúmenes**
 
 Los totales del resumen los calculará SQL Server, con decimales exactos, y no el navegador.
 
-- El período será siempre un mes completo. Un rango libre complicaría la pantalla y el gráfico sin una necesidad concreta.
-- El balance del mes será la diferencia entre ingresos y gastos, sin el saldo inicial.
-- El cliente enviará el mes, porque el servidor puede estar en otra zona horaria.
-- La evolución abarcará seis meses y terminará en el elegido.
+- El período será un mes, un año o un rango de fechas. No habrá una opción por semana, porque el rango la cubre.
+- El balance será la diferencia entre ingresos y gastos del período, sin el saldo inicial.
+- El cliente enviará las fechas, porque el servidor puede estar en otra zona horaria.
+- La evolución abarcará los últimos seis meses o los últimos cinco años. En un rango mostrará solo sus fechas: por día hasta 31 días, por mes hasta 24 meses y por año si es más largo.
+- Las fechas estarán entre 1900 y 2100, para limitar el tamaño de la evolución.
 
 ## 7. Frontend
 

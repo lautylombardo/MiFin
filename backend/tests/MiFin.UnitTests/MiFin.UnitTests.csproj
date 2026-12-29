@@ -19,6 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\MiFin.Application\MiFin.Application.csproj" />
     <ProjectReference Include="..\..\src\MiFin.Domain\MiFin.Domain.csproj" />
   </ItemGroup>
 

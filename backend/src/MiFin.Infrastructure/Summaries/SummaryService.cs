@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using MiFin.Application.Summaries;
 using MiFin.Application.Transactions;
@@ -11,77 +10,75 @@ public class SummaryService(MiFinDbContext dbContext) : ISummaryService
 {
     public async Task<SummaryResponse> GetAsync(
         string userId,
-        DateOnly month,
+        SummaryRange range,
         CancellationToken cancellationToken)
     {
-        // Not the first day of the next month, which does not exist after December 9999.
-        var lastDay = new DateOnly(month.Year, month.Month, DateTime.DaysInMonth(month.Year, month.Month));
-
-        var evolution = await GetEvolutionAsync(userId, month, lastDay, cancellationToken);
-        var expensesByCategory = await GetExpensesByCategoryAsync(userId, month, lastDay, cancellationToken);
-        var totals = evolution[^1];
+        var days = await GetDailyTotalsAsync(userId, range, cancellationToken);
+        var expensesByCategory = await GetExpensesByCategoryAsync(
+            userId, range.From, range.To, cancellationToken);
+        var income = GetTotal(TransactionType.Income);
+        var expenses = GetTotal(TransactionType.Expense);
 
         return new SummaryResponse(
-            totals.Month,
-            totals.Income,
-            totals.Expenses,
-            totals.Income - totals.Expenses,
+            range.From,
+            range.To,
+            income,
+            expenses,
+            income - expenses,
             expensesByCategory,
-            evolution);
+            range.Unit,
+            GetEvolution(range, days));
+
+        decimal GetTotal(TransactionType type) => days
+            .Where(day => day.Type == type && day.Date >= range.From)
+            .Sum(day => day.Amount);
     }
 
-    private async Task<List<MonthTotalsResponse>> GetEvolutionAsync(
+    private Task<List<DailyTotal>> GetDailyTotalsAsync(
         string userId,
-        DateOnly month,
-        DateOnly lastDay,
-        CancellationToken cancellationToken)
-    {
-        var firstMonth = month.AddMonths(1 - ISummaryService.EvolutionMonths);
-
-        var totals = await dbContext.Transactions
+        SummaryRange range,
+        CancellationToken cancellationToken) =>
+        dbContext.Transactions
             .Where(transaction =>
                 transaction.UserId == userId
-                && transaction.TransactionDate >= firstMonth
-                && transaction.TransactionDate <= lastDay)
-            .GroupBy(transaction => new
-            {
-                transaction.TransactionDate.Year,
-                transaction.TransactionDate.Month,
-                transaction.Type
-            })
-            .Select(group => new
-            {
-                group.Key.Year,
-                group.Key.Month,
+                && transaction.TransactionDate >= range.EvolutionFrom
+                && transaction.TransactionDate <= range.To)
+            .GroupBy(transaction => new { transaction.TransactionDate, transaction.Type })
+            .Select(group => new DailyTotal(
+                group.Key.TransactionDate,
                 group.Key.Type,
-                Amount = group.Sum(transaction => transaction.Amount)
-            })
+                group.Sum(transaction => transaction.Amount)))
             .ToListAsync(cancellationToken);
 
-        return Enumerable.Range(0, ISummaryService.EvolutionMonths)
-            .Select(offset => firstMonth.AddMonths(offset))
-            .Select(date => new MonthTotalsResponse(
-                date.ToString("yyyy-MM", CultureInfo.InvariantCulture),
-                GetAmount(date, TransactionType.Income),
-                GetAmount(date, TransactionType.Expense)))
-            .ToList();
+    private static List<UnitTotalsResponse> GetEvolution(SummaryRange range, List<DailyTotal> days)
+    {
+        var amounts = days.ToLookup(day => (range.Unit.GetStart(day.Date), day.Type), day => day.Amount);
+        var evolution = new List<UnitTotalsResponse>();
 
-        decimal GetAmount(DateOnly date, TransactionType type) => totals
-            .Where(total => total.Year == date.Year && total.Month == date.Month && total.Type == type)
-            .Sum(total => total.Amount);
+        for (var start = range.Unit.GetStart(range.EvolutionFrom);
+            start <= range.To;
+            start = range.Unit.Move(start, 1))
+        {
+            evolution.Add(new UnitTotalsResponse(
+                start,
+                amounts[(start, TransactionType.Income)].Sum(),
+                amounts[(start, TransactionType.Expense)].Sum()));
+        }
+
+        return evolution;
     }
 
     private Task<List<CategoryExpensesResponse>> GetExpensesByCategoryAsync(
         string userId,
-        DateOnly month,
-        DateOnly lastDay,
+        DateOnly from,
+        DateOnly to,
         CancellationToken cancellationToken) =>
         dbContext.Transactions
             .Where(transaction =>
                 transaction.UserId == userId
                 && transaction.Type == TransactionType.Expense
-                && transaction.TransactionDate >= month
-                && transaction.TransactionDate <= lastDay)
+                && transaction.TransactionDate >= from
+                && transaction.TransactionDate <= to)
             .GroupBy(transaction => transaction.CategoryId)
             .Select(group => new
             {
@@ -101,4 +98,6 @@ public class SummaryService(MiFinDbContext dbContext) : ISummaryService
                     : new TransactionCategoryResponse(total.Category.Id, total.Category.Name),
                 total.Amount))
             .ToListAsync(cancellationToken);
+
+    private sealed record DailyTotal(DateOnly Date, TransactionType Type, decimal Amount);
 }
