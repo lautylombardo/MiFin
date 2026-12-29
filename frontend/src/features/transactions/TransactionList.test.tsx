@@ -69,8 +69,8 @@ it('starts with the newest and changes the order without calling the API again',
 
   for (const [option, expected] of [
     ['Más antiguos', ['Venta', 'Alquiler', 'Ingreso', 'Supermercado']],
-    ['Mayor importe', ['Ingreso', 'Venta', 'Supermercado', 'Alquiler']],
-    ['Menor importe', ['Alquiler', 'Supermercado', 'Venta', 'Ingreso']],
+    ['Mayor importe', ['Ingreso', 'Alquiler', 'Venta', 'Supermercado']],
+    ['Menor importe', ['Supermercado', 'Venta', 'Alquiler', 'Ingreso']],
     ['Más recientes', ['Supermercado', 'Ingreso', 'Alquiler', 'Venta']],
   ] as const) {
     await userEvent.click(screen.getByRole('combobox', { name: 'Ordenar por' }))

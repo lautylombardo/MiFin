@@ -1,7 +1,7 @@
 # MiFin — Project Context
 
-**Version:** 1.13
-**Last updated:** 2026-12-28
+**Version:** 1.14
+**Last updated:** 2026-12-29
 
 ## Project Summary
 
@@ -115,16 +115,13 @@ The frontend communicates with the backend through a REST API.
 - Entity Framework Core 10.
 - Migrations managed through EF Core.
 
-Existing tables: ASP.NET Core Identity, `Accounts`, and `Categories`.
+Existing tables: ASP.NET Core Identity, `Accounts`, `Categories`, and `Transactions`.
 
 Existing domain entities:
 
 - `Account`
 - `Category`
-
-Planned domain entities:
-
-- `Transaction`. It will reuse the `TransactionType` enum of `Category`.
+- `Transaction`
 
 `ApplicationUser` extends `IdentityUser` and lives in Infrastructure, not in Domain.
 
@@ -150,7 +147,7 @@ The approved schema is defined in `docs/04-DISEÑO-BASE-DE-DATOS.md`.
 
 ## Current State
 
-Phases 1 (project setup), 2 (authentication, user, and personal account), 3 (visual structure and navigation), 4 (personal account and categories), and 5 (transactions) are complete. Phase 6 (search and filters) has not started, except for the order of the list.
+Phases 1 (project setup), 2 (authentication, user, and personal account), 3 (visual structure and navigation), 4 (personal account and categories), 5 (transactions), and 6 (search and filters) are complete. Phase 7 (dashboard and summaries) has not started.
 
 Done:
 
@@ -173,7 +170,8 @@ Done:
 - Categories page. It lists income and expense categories, and creates, renames, deactivates, and reactivates them. When a new name belongs to an inactive category, it offers to reactivate it.
 - `Transaction` entity and table. The type of a transaction can change (BR-020). Composite foreign keys reject accounts and categories of another user, and categories of another type (DEC-035).
 - Transactions API. `/api/transactions` lists, returns, creates, replaces, and deletes transactions. The list is complete, without pages, and sorted by date and creation, newest first. A category that cannot be used returns the same 400 for every reason. A transaction can keep its inactive category (BR-013).
-- Transactions page. A single list, sorted in the browser by date or signed amount, with one dialog to create and edit, and a confirmation to delete. There is no detail view (FR-021, DEC-024). Every change refreshes the list and the account balance.
+- Transactions page. A single list, sorted in the browser by date or by amount without sign, with one dialog to create and edit, and a confirmation to delete. There is no detail view (FR-021, DEC-024). Every change refreshes the list and the account balance.
+- Search and filters. They run in the browser, because the API returns the full list. The search covers only the description and ignores case and accents (DEC-037). The panel filters by type, category (including inactive ones and "no category"), and date range.
 
 Not started:
 
@@ -188,10 +186,11 @@ Known limitations:
 
 ## Next Milestone
 
-Phase 6, search and filters:
+Phase 7, dashboard and summaries:
 
-1. Filter the transactions by date range, category, and type.
-2. Search by description only (DEC-037).
+1. Agree on the design and on the calculations for the period.
+2. Show the current balance, and the income, expenses, and balance of the period.
+3. Show the charts of income and expense evolution, and expenses by category.
 
 Add reusable visual components only when a feature needs them.
 

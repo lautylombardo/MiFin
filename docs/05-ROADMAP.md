@@ -1,8 +1,8 @@
 # MiFin — Development Roadmap
 
 **Estado:** En desarrollo
-**Versión:** 1.9
-**Última actualización:** 2026-12-28
+**Versión:** 1.10
+**Última actualización:** 2026-12-29
 
 ## Objetivo
 
@@ -123,15 +123,17 @@ Tareas:
 
 ## Fase 6 — Historial, búsqueda y filtros
 
+**Estado:** Completada
+
 **Objetivo:** facilitar la consulta y organización de los movimientos registrados.
 
 Tareas:
 
 - [x] Mostrar en el listado el tipo, el importe, la categoría y la fecha.
 - [x] Permitir ordenar los movimientos.
-- [ ] Implementar filtros por rango de fechas, categoría y tipo.
-- [ ] Implementar búsqueda por descripción.
-- [ ] Gestionar estados de carga, errores y resultados vacíos.
+- [x] Implementar filtros por rango de fechas, categoría y tipo.
+- [x] Implementar búsqueda por descripción.
+- [x] Gestionar estados de carga, errores y resultados vacíos.
 
 **Resultado esperado:** historial de movimientos funcional y fácil de consultar.
 

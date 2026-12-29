@@ -11,6 +11,7 @@ import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import type { Category, TransactionType } from './categoryApi.ts'
+import { byName } from './categoryText.ts'
 import { CategoryRow, type CategoryActions } from './CategoryRow.tsx'
 
 interface CategoryGroupProps extends CategoryActions {
@@ -23,8 +24,6 @@ const appearance = {
   Expense: { color: 'error.main', Icon: ArrowDownwardIcon },
   Income: { color: 'success.main', Icon: ArrowUpwardIcon },
 }
-
-const byName = (a: Category, b: Category) => a.name.localeCompare(b.name, 'es')
 
 export function CategoryGroup({ type, title, categories, ...actions }: CategoryGroupProps) {
   const [showInactive, setShowInactive] = useState(false)

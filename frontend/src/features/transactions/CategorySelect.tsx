@@ -2,6 +2,7 @@ import MenuItem from '@mui/material/MenuItem'
 import TextField from '@mui/material/TextField'
 import { useController, useWatch, type Control } from 'react-hook-form'
 import type { z } from 'zod'
+import { byName, getCategoryLabel } from '../categories/categoryText.ts'
 import { useCategories } from '../categories/useCategories.ts'
 import type { Transaction } from './transactionApi.ts'
 import type { transactionSchema } from './transactionSchema.ts'
@@ -14,8 +15,6 @@ interface CategorySelectProps {
   currentCategory: Transaction['category']
 }
 
-const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, 'es')
-
 export function CategorySelect({ control, currentCategory }: CategorySelectProps) {
   const { data: categories = [], isError } = useCategories()
   const type = useWatch({ control, name: 'type' })
@@ -26,7 +25,7 @@ export function CategorySelect({ control, currentCategory }: CategorySelectProps
       (category) =>
         category.type === type && (category.isActive || category.id === currentCategory?.id),
     )
-    .map(({ id, name, isActive }) => ({ id, name: isActive ? name : `${name} (desactivada)` }))
+    .map((category) => ({ id: category.id, name: getCategoryLabel(category) }))
 
   if (currentCategory?.id === field.value && !options.some(({ id }) => id === field.value)) {
     options.push(currentCategory)
